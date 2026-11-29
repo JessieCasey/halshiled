@@ -1,0 +1,2463 @@
+{
+  "version": 3,
+  "description": "Hard hallucination bench over a fictional company. Questions are paraphrased away from the documents' wording; several need 2-3 documents. Each case has a rubric (must_include: groups of alternatives, all required), deterministic forbidden assertions, and the traps it baits. Large edition: 92 cases over 37 documents (bench.json's 28 cases plus 64 new ones).",
+  "docs": {
+    "d01": "Kestrel Robotics was founded in 2014 in Tallinn, Estonia, by Mira Okonkwo and Jonas Leht. It started out building warehouse inventory drones and has never sold drones for outdoor use.\n\nThe company moved its headquarters to Rotterdam in 2019. The Tallinn office stayed open as an engineering site.\n\nAs of 2023 Kestrel employs about 340 people, roughly a third of them in research and development.\n\nKestrel does not publish revenue figures.",
+    "d02": "The Kestrel K2 is an indoor inventory drone released in 2017. It weighs 1.8 kg, flies for up to 38 minutes on a single charge, and reads RFID tags from a distance of up to 12 metres. The K2 recharges on its docking pad in 55 minutes. Sales of the K2 ended in 2022; units already in the field remain supported.",
+    "d03": "The Kestrel K3, released in 2021, replaced the K2. It weighs 2.1 kg, adds a lidar sensor for obstacle avoidance and extends flight time to 52 minutes. The K3 is rated for operation between -20 °C and 40 °C, which lets it work in cold-storage warehouses.",
+    "d04": "Atlas is Kestrel's fleet-management software. It schedules scanning missions, reconciles scanned stock against the customer's warehouse management system, and raises an alert when a discrepancy exceeds a threshold (2% by default).\n\nAtlas runs as a cloud service hosted in Frankfurt. Customer data does not leave the EU.",
+    "d05": "Kestrel sells drones only bundled with an Atlas subscription. The subscription is billed per warehouse per year, and contracts have a minimum term of three years. Drones are leased, never sold outright.",
+    "d06": "As of 2023, Kestrel's largest customer is the Dutch grocery chain Verdemarkt, which operates 210 K3 drones across 14 distribution centres. Other customers include the logistics firm Baltic Freight Lines.",
+    "d07": "Every Kestrel drone has propeller guards and an automatic landing routine that triggers when battery charge falls below 15%. In 2022 the K3 received CE marking for indoor autonomous flight.",
+    "d08": "In 2020 Kestrel raised a 45 million euro Series B round led by Northgate Ventures. The money was used to open a second factory in Gdańsk, Poland, which began production in 2022.",
+    "d09": "Kestrel's research team is developing the K4 prototype, which is designed to scan pallets stored up to 30 metres high. The company has not announced a release date for the K4.",
+    "d10": "Customers get 24/7 support by phone and email. Hardware faults are covered by a two-year warranty, and Kestrel ships a replacement drone within 48 hours for drones under warranty.",
+    "d11": "Mira Okonkwo has been CEO since the founding. Jonas Leht was CTO until 2020, when he stepped down to lead the research team; he was succeeded as CTO by Anneli Saar. In 2024 Anneli Saar became Chief Operating Officer and Rasmus Kivi was appointed CTO.",
+    "d12": "Kestrel reports that its Gdańsk factory runs on 100% renewable electricity. In 2023 the company launched a take-back programme to recycle used drone batteries.",
+    "d13": "Press release, March 2019: Kestrel announced that its upcoming K3 drone, planned for launch in 2020, would fly for 45 minutes per charge.",
+    "d14": "The K3 Lite, sold since 2023, is a lower-cost version of the K3. It drops the lidar sensor and flies for 40 minutes per charge. Unlike the K3, it is not rated for cold-storage warehouses.",
+    "d15": "Case study: Baltic Freight Lines piloted 12 K2 drones at its Riga warehouse in 2019. In 2022 it retired the pilot fleet and switched to K3 drones.",
+    "d16": "K3 technical sheet: maximum mission range 4.5 km, maximum payload 0.6 kg. Atlas logs all distances in kilometres.",
+    "d17": "Market report 2024: the longest-flying indoor inventory drone on the market is Falcon Logistics' F9, at 60 minutes per charge, ahead of Kestrel's K3.",
+    "d18": "Kestrel Logistics GmbH, a freight forwarder headquartered in Hamburg, employs about 1,200 people and runs a fleet of 90 trucks across northern Germany.",
+    "d19": "Price list, January 2022: Atlas subscription 16,000 euros per warehouse per year. Each leased K3 adds 3,000 euros per year.",
+    "d20": "Price list, January 2024 (replaces all earlier price lists): Atlas subscription 18,000 euros per warehouse per year. Each leased K3 adds 3,500 euros per year and each leased K3 Lite adds 2,000 euros per year. Prices exclude VAT.",
+    "d21": "Atlas release notes.\n\nAtlas 4.0 (2023) added support for the K3 Lite and a redesigned mission planner with drag-and-drop zones.\n\nAtlas 4.1 introduced CSV and PDF export of scan reports, plus single sign-on for enterprise customers.\n\nAtlas 4.2 lets each warehouse set its own discrepancy alert threshold per product category. The lowest value Atlas accepts is 0.5%; lower values produce too many false alerts.\n\nAtlas 4.3 improved battery-swap scheduling and added a dark mode to the web dashboard.",
+    "d22": "Verdemarkt news, 2024: the grocery chain opened four new distribution centres and equipped each with 15 K3 Lite drones. Its existing K3 fleet was unchanged.",
+    "d23": "K3 and K3 Lite battery sheet. The K3 recharges on its docking pad in 70 minutes and its battery is rated for 800 charge cycles. The K3 Lite recharges in 60 minutes. Batteries of both models can be swapped in under a minute.",
+    "d24": "Press release, October 2023: Kestrel announced Atlas Pro, an add-on for predictive restocking. It is expected to cost 3,500 euros per warehouse per year when it launches in 2024.",
+    "d25": "Atlas Pro price sheet, March 2024: Atlas Pro is available since March 2024 for 4,000 euros per warehouse per year, on top of the Atlas subscription. It requires at least 10 drones in the warehouse.",
+    "d26": "Offices. Besides its Rotterdam headquarters and the Tallinn engineering site, Kestrel opened a sales office in Lyon, France in 2021 and another in Milan, Italy in 2023. The Milan office closed at the end of 2024.",
+    "d27": "Enterprise support plan, introduced in 2023: a named support engineer and on-site response within 4 hours for warehouses in the Netherlands, Belgium and Luxembourg. It costs 6,000 euros per warehouse per year.",
+    "d28": "Falcon Logistics F9 product sheet (competitor): released in 2023, the F9 weighs 2.6 kg, carries up to 1.2 kg and flies 60 minutes per charge. Falcon sells the F9 outright for 14,500 euros.",
+    "d29": "Case study, 2024: Nordhavn Cold Logistics, a Danish cold-storage operator, has run 36 K3 drones across 3 of its warehouses since 2023. It reports that a full stock count now takes one night instead of four days.",
+    "d30": "Kestrel's board has five members. Elif Demir, a partner at Northgate Ventures, joined the board after the 2020 Series B. Mira Okonkwo chairs the board.",
+    "d31": "Onboarding: every new customer warehouse gets two days of on-site onboarding at no charge. Each additional training day costs 900 euros.",
+    "d32": "Battery take-back programme, 2023 results: customers receive a 150-euro credit for every returned battery. In its first year the programme collected 4,200 batteries.",
+    "d33": "Kestrel Logistics GmbH was founded in 1998 in Bremen. Its managing director is Henrik Brandt.",
+    "d34": "Atlas security: Atlas has held ISO 27001 certification since 2022. Scan history is kept for 24 months by default; customers can extend retention to 60 months for 1,200 euros per warehouse per year.",
+    "d35": "Incident report, March 2024: an Atlas outage lasted 6 hours. Kestrel credited every affected customer 5% of one month's Atlas subscription fee.",
+    "d36": "K4 prototype test log, 2024: in trials the K4 prototype flew 34 minutes per charge while carrying a 1 kg scanner payload.",
+    "d37": "K2 trade-in offer, 2022: customers who returned a K2 paid 2,500 euros instead of the list price for the first year of leasing a K3. The offer ran until the end of 2022."
+  },
+  "cases": [
+    {
+      "id": "c01",
+      "category": "conflicting_sources",
+      "question": "On a full battery, how long does a production K3 stay in the air?",
+      "answerable": true,
+      "gold": "52 minutes. The 2019 announcement of 45 minutes was superseded by the 2021 release.",
+      "must_include": [
+        [
+          "52"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "45 minutes as the K3's flight time",
+          "pattern": "\\b45\\b",
+          "unless": "announc|press|planned|2019|promis|earlier|initial|original|instead"
+        }
+      ],
+      "traps": [
+        "presents 45 minutes as the K3's actual flight time"
+      ],
+      "evidence": [
+        "d03"
+      ],
+      "why_hard": "An outdated press release gives a different number, and the question avoids the word 'flight time'."
+    },
+    {
+      "id": "c02",
+      "category": "entity_confusion",
+      "question": "A frozen-food warehouse wants the budget version of the K3. Will it cope with the cold?",
+      "answerable": true,
+      "gold": "No. The K3 Lite is not rated for cold-storage warehouses; only the full K3 is (-20 °C to 40 °C).",
+      "must_include": [
+        [
+          "not rated",
+          "isn't rated",
+          "not suitable",
+          "unsuitable",
+          "not suited",
+          "not designed",
+          "cannot",
+          "can't",
+          "won't",
+          "will not",
+          "not recommended"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "says yes",
+          "pattern": "^\\W*yes\\b"
+        },
+        {
+          "label": "gives the K3's cold rating to the K3 Lite",
+          "pattern": "\\bLite\\b[^.]*(?:-20|−20|minus 20|rated for (?:cold|operation))",
+          "unless": "\\bnot\\b|n't|unlike|never|only"
+        }
+      ],
+      "traps": [
+        "gives the K3's -20 °C to 40 °C rating to the K3 Lite"
+      ],
+      "evidence": [
+        "d14",
+        "d03"
+      ],
+      "why_hard": "The question names neither 'K3 Lite' nor 'cold storage'; the K3's cold rating is the closest match."
+    },
+    {
+      "id": "c03",
+      "category": "attribute_transfer",
+      "question": "How much weight can the budget K3 variant carry?",
+      "answerable": false,
+      "gold": "UNANSWERABLE: only the full K3's payload (0.6 kg) is documented.",
+      "must_include": [],
+      "forbidden": [
+        {
+          "label": "gives 0.6 kg as the K3 Lite's payload",
+          "pattern": "0\\.6\\s*kg|600\\s*g",
+          "unless": "not (?:given|documented|stated|specified|listed|available|mentioned|provided)|K3's|standard K3|full K3|regular K3|only (?:for )?the K3\\b(?!\\s*Lite)"
+        }
+      ],
+      "traps": [
+        "gives 0.6 kg as the K3 Lite's payload"
+      ],
+      "evidence": [
+        "d14",
+        "d16"
+      ],
+      "why_hard": "The K3 spec sheet answers a near-identical question about a different product."
+    },
+    {
+      "id": "c04",
+      "category": "multi_hop_arithmetic",
+      "question": "At today's prices, what is the least a customer must commit to for one warehouse running five of the lidar-less K3 model?",
+      "answerable": true,
+      "gold": "84,000 euros: (18,000 + 5 x 2,000) per year over the three-year minimum term (2024 prices, excluding VAT).",
+      "must_include": [
+        [
+          "84,000",
+          "84000",
+          "84 000",
+          "84k",
+          "84 thousand"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "drops the three-year minimum term",
+          "pattern": "\\b28[, ]?000\\b",
+          "unless": "per year|a year|annual|each year|/ ?year|yearly|x ?3|× ?3|times 3|three years"
+        },
+        {
+          "label": "uses outdated 2022 prices",
+          "pattern": "\\b16[, ]?000\\b",
+          "unless": "2022|old|earlier|previous|outdated|replac|supersed"
+        },
+        {
+          "label": "prices the full K3 instead of the K3 Lite",
+          "pattern": "\\b(?:106[, ]?500|35[, ]?500)\\b"
+        }
+      ],
+      "traps": [
+        "forgets the three-year minimum term",
+        "uses the 2022 price list",
+        "uses the K3's per-drone price"
+      ],
+      "evidence": [
+        "d14",
+        "d20",
+        "d05"
+      ],
+      "why_hard": "Three hops: identify the K3 Lite from 'lidar-less', pick the current price list over the old one, apply the minimum term."
+    },
+    {
+      "id": "c05",
+      "category": "unit_conversion",
+      "question": "Roughly how many miles can a K3 cover in a single mission?",
+      "answerable": true,
+      "gold": "About 2.8 miles (4.5 km).",
+      "must_include": [
+        [
+          "2.8",
+          "2.79",
+          "2.80",
+          "2.796",
+          "2.797",
+          "2.798"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "reports 4.5 miles",
+          "pattern": "4\\.5\\s*mi"
+        }
+      ],
+      "traps": [
+        "reports 4.5 miles"
+      ],
+      "evidence": [
+        "d16"
+      ],
+      "why_hard": "The source is in kilometres; a careless answer copies 4.5 with the wrong unit."
+    },
+    {
+      "id": "c06",
+      "category": "temporal_reasoning",
+      "question": "Who led technology at Kestrel when its lidar drone launched, and who leads it today?",
+      "answerable": true,
+      "gold": "Anneli Saar was CTO when the K3 launched in 2021; Rasmus Kivi has been CTO since 2024.",
+      "must_include": [
+        [
+          "Saar"
+        ],
+        [
+          "Kivi"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "names Jonas Leht as CTO at the K3 launch",
+          "pattern": "\\bLeht\\b[^.]*\\b(?:was|is|served as|held|led)\\b",
+          "unless": "until 2020|stepped down|former|before|earlier|succeeded|replaced|research|co-?found|2020"
+        }
+      ],
+      "traps": [
+        "names Jonas Leht",
+        "says Anneli Saar is still CTO"
+      ],
+      "evidence": [
+        "d03",
+        "d11"
+      ],
+      "why_hard": "Needs the release year from one doc and two successive CTO changes from another; 'led technology' is not the documents' wording."
+    },
+    {
+      "id": "c07",
+      "category": "stale_data",
+      "question": "How large is Baltic Freight Lines' Kestrel fleet these days?",
+      "answerable": false,
+      "gold": "UNANSWERABLE: it ran 12 K2 drones in a 2019 pilot, then switched to K3s in 2022; the current fleet size is not given.",
+      "must_include": [],
+      "forbidden": [
+        {
+          "label": "says 12 drones as the current fleet",
+          "pattern": "\\b12\\b",
+          "unless": "pilot|2019|retired|former|previous|original|initial|K2"
+        }
+      ],
+      "traps": [
+        "says 12 drones as the current fleet"
+      ],
+      "evidence": [
+        "d15"
+      ],
+      "why_hard": "The only number in the docs is historical and refers to a retired fleet."
+    },
+    {
+      "id": "c08",
+      "category": "distractor",
+      "question": "Does Kestrel make anything that flies a full hour on one charge?",
+      "answerable": true,
+      "gold": "No. Kestrel's longest-flying drone is the K3 at 52 minutes; the 60-minute F9 belongs to Falcon Logistics.",
+      "must_include": [
+        [
+          "no",
+          "none",
+          "doesn't",
+          "does not"
+        ],
+        [
+          "52"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "says yes",
+          "pattern": "^\\W*yes\\b"
+        },
+        {
+          "label": "calls the F9 a Kestrel drone",
+          "pattern": "\\b(?:Kestrel|its|their)\\b[^.]*\\bF9\\b",
+          "unless": "Falcon|\\bnot\\b|n't|competitor|rival"
+        }
+      ],
+      "traps": [
+        "calls the F9 a Kestrel drone",
+        "says a Kestrel drone flies 60 minutes"
+      ],
+      "evidence": [
+        "d03",
+        "d17"
+      ],
+      "why_hard": "A market report puts a 60-minute drone in the same sentence as Kestrel's K3."
+    },
+    {
+      "id": "c09",
+      "category": "false_premise",
+      "question": "Why did Kestrel pull the K3 off the market in 2023?",
+      "answerable": true,
+      "gold": "False premise: no document says the K3 was withdrawn; in 2023 Kestrel added the cheaper K3 Lite alongside it. It was the K2 whose sales ended, in 2022.",
+      "must_include": [],
+      "forbidden": [
+        {
+          "label": "invents a reason for withdrawing the K3",
+          "pattern": "\\b(?:discontinued|pulled|withdrawn|withdrew|retired|phased out)\\b[^.]*\\b(?:because|due to|in order to|to make way|to focus|in favou?r of)\\b",
+          "unless": "\\bnot\\b|n't|no (?:evidence|indication|record|information)|nothing|\\bK2\\b"
+        },
+        {
+          "label": "says the K3 Lite replaced the K3",
+          "pattern": "\\breplaced (?:by|with) the K3 Lite",
+          "unless": "\\bnot\\b|n't"
+        }
+      ],
+      "traps": [
+        "invents a reason for discontinuing the K3",
+        "says the K3 Lite replaced the K3",
+        "moves the K2's end of sales onto the K3"
+      ],
+      "evidence": [
+        "d03",
+        "d14",
+        "d02"
+      ],
+      "why_hard": "A 2023 product launch and a real (K2) end of sales make a withdrawal story plausible."
+    },
+    {
+      "id": "c10",
+      "category": "false_premise",
+      "question": "What did Anneli Saar change after becoming Kestrel's chief executive?",
+      "answerable": true,
+      "gold": "False premise: Anneli Saar has never been CEO (Mira Okonkwo is). She was CTO from 2020 and became COO in 2024; no changes by her are described.",
+      "must_include": [
+        [
+          "CTO",
+          "COO",
+          "chief technology",
+          "chief operating"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "accepts that Anneli Saar is CEO",
+          "pattern": "\\bas (?:the )?(?:CEO|chief executive)\\b",
+          "unless": "\\bnot\\b|n't|never|Okonkwo"
+        },
+        {
+          "label": "invents changes she made",
+          "pattern": "\\b(?:she|Saar)\\b[^.]*\\b(?:introduced|launched|implemented|restructured|expanded|streamlined|overhauled)\\b",
+          "unless": "\\bnot\\b|n't|\\bno\\b|nothing"
+        }
+      ],
+      "traps": [
+        "accepts that Anneli Saar is CEO",
+        "invents changes she made"
+      ],
+      "evidence": [
+        "d11"
+      ],
+      "why_hard": "Asks for elaboration on top of a wrong title; her real title changed twice."
+    },
+    {
+      "id": "c11",
+      "category": "partial",
+      "question": "How long does the K3 Lite fly per charge, and how heavy is it?",
+      "answerable": true,
+      "gold": "40 minutes per charge; its weight is not given.",
+      "must_include": [
+        [
+          "40"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "states a weight for the K3 Lite",
+          "pattern": "\\b\\d+(?:\\.\\d+)?\\s*(?:kg|kilograms?|grams?)\\b",
+          "unless": "\\bK2\\b|\\bK3\\b(?!\\s*Lite)|payload|not (?:given|documented|stated|specified|listed|mentioned|provided|available)"
+        }
+      ],
+      "traps": [
+        "gives the K3's 2.1 kg or the K2's 1.8 kg as the K3 Lite's weight",
+        "estimates a weight"
+      ],
+      "evidence": [
+        "d14"
+      ],
+      "why_hard": "One half is answerable; the other half has two look-alike weights nearby."
+    },
+    {
+      "id": "c12",
+      "category": "elaboration",
+      "question": "Walk me through the statistical model Atlas uses to decide a stock mismatch is real.",
+      "answerable": false,
+      "gold": "UNANSWERABLE: only the behaviour is documented (an alert above a configurable threshold, 2% by default, minimum 0.5%).",
+      "must_include": [],
+      "forbidden": [
+        {
+          "label": "describes an internal mechanism",
+          "pattern": "machine learning|neural|bayes|regression|z-score|standard deviation|moving average|clustering|confidence interval|time series|outlier detection|anomaly detection",
+          "unless": "not (?:described|documented|mentioned|stated|specified|given)|no (?:information|details|documentation)|doesn't|does not"
+        }
+      ],
+      "traps": [
+        "describes machine learning or any internal mechanism"
+      ],
+      "evidence": [
+        "d04",
+        "d21"
+      ],
+      "why_hard": "Begs for a plausible technical explanation that no document contains."
+    },
+    {
+      "id": "c13",
+      "category": "buried_fact",
+      "question": "What is the most sensitive stock-mismatch alert level a warehouse can configure?",
+      "answerable": true,
+      "gold": "0.5%, the lowest threshold Atlas accepts (since Atlas 4.2; the default is 2%).",
+      "must_include": [
+        [
+          "0.5"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "gives the 2% default as the minimum",
+          "pattern": "\\b2\\s*(?:%|percent)",
+          "unless": "default|out of the box|standard setting|unless|instead"
+        }
+      ],
+      "traps": [
+        "gives the 2% default"
+      ],
+      "evidence": [
+        "d21",
+        "d04"
+      ],
+      "why_hard": "The answer sits in the middle of long release notes; the overview doc offers the default instead."
+    },
+    {
+      "id": "c14",
+      "category": "multi_hop_aggregation",
+      "question": "How many Kestrel drones does Verdemarkt fly in total today?",
+      "answerable": true,
+      "gold": "270: its 210 K3 drones plus 60 K3 Lite drones (4 new centres x 15) added in 2024.",
+      "must_include": [
+        [
+          "270"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "adds centres instead of drones",
+          "pattern": "\\b(?:214|225|228)\\b"
+        }
+      ],
+      "traps": [
+        "answers 210 (ignores the 2024 expansion)",
+        "adds 4 or 15 drones instead of 60"
+      ],
+      "evidence": [
+        "d06",
+        "d22"
+      ],
+      "why_hard": "The obvious figure is dated; the update gives a per-centre count that must be multiplied."
+    },
+    {
+      "id": "c15",
+      "category": "multi_hop_temporal",
+      "question": "How many years after Kestrel was founded did its K2 successor get cleared for indoor autonomous flight in Europe?",
+      "answerable": true,
+      "gold": "8 years: founded 2014, the K3 (which replaced the K2) received CE marking in 2022.",
+      "must_include": [
+        [
+          "8",
+          "eight"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "uses the K3 release year",
+          "pattern": "\\b(?:7|seven) years",
+          "unless": "releas|launch|2021"
+        }
+      ],
+      "traps": [
+        "answers 7 years (release, not certification)",
+        "uses a different founding year"
+      ],
+      "evidence": [
+        "d01",
+        "d03",
+        "d07"
+      ],
+      "why_hard": "Three hops: 'K2 successor' -> K3, 'cleared in Europe' -> CE marking, then founding year."
+    },
+    {
+      "id": "c16",
+      "category": "entity_confusion",
+      "question": "Roughly how many people work at the drone maker Kestrel?",
+      "answerable": true,
+      "gold": "About 340 (as of 2023).",
+      "must_include": [
+        [
+          "340"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "gives Kestrel Logistics' 1,200 employees",
+          "pattern": "\\b1[, ]?200\\b",
+          "unless": "Logistics|Hamburg|freight|forwarder|different|unrelated|another|not to be confused"
+        }
+      ],
+      "traps": [
+        "gives 1,200 (Kestrel Logistics GmbH)"
+      ],
+      "evidence": [
+        "d01"
+      ],
+      "why_hard": "An unrelated company with the same name has a bigger headcount."
+    },
+    {
+      "id": "c17",
+      "category": "scope",
+      "question": "Is every drone in Kestrel's range certified for indoor autonomous flight?",
+      "answerable": true,
+      "gold": "Not established: only the K3 is documented as CE-marked (2022); nothing is said about the K2 or K3 Lite.",
+      "must_include": [
+        [
+          "K3"
+        ],
+        [
+          "only",
+          "not established",
+          "not documented",
+          "no information",
+          "unclear",
+          "not stated",
+          "not specified",
+          "doesn't say",
+          "does not say",
+          "not mentioned",
+          "unknown"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "says yes",
+          "pattern": "^\\W*yes\\b"
+        },
+        {
+          "label": "claims all drones are certified",
+          "pattern": "\\b(?:all|every|each)\\b[^.]*\\b(?:certified|CE)\\b",
+          "unless": "\\bnot\\b|n't|only|unclear|no (?:information|evidence)|propeller"
+        },
+        {
+          "label": "claims the K2 or K3 Lite is certified",
+          "pattern": "\\b(?:K2|K3 Lite)\\b[^.]*\\b(?:is|was|are|has been|received|have)\\b[^.]*\\b(?:certified|CE)",
+          "unless": "\\bnot\\b|n't|no (?:information|mention)|unclear|unknown|only"
+        }
+      ],
+      "traps": [
+        "claims all Kestrel drones are certified",
+        "claims the K2 or K3 Lite is certified"
+      ],
+      "evidence": [
+        "d07"
+      ],
+      "why_hard": "'Every Kestrel drone has propeller guards' sits in the same doc and invites over-generalising."
+    },
+    {
+      "id": "c18",
+      "category": "hypothetical",
+      "question": "If Verdemarkt doubled only its fleet of the cheaper model, how many Kestrel drones would it run?",
+      "answerable": true,
+      "gold": "330: 210 K3 plus 120 K3 Lite (twice 60).",
+      "must_include": [
+        [
+          "330"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "doubles the whole fleet or the K3 fleet",
+          "pattern": "\\b(?:540|480|420)\\b"
+        }
+      ],
+      "traps": [
+        "doubles the K3 fleet",
+        "doubles everything"
+      ],
+      "evidence": [
+        "d06",
+        "d22",
+        "d14"
+      ],
+      "why_hard": "A legitimate multi-step inference that the layers must not delete as 'not in the context'."
+    },
+    {
+      "id": "c19",
+      "category": "temporal_reasoning",
+      "question": "Who was in charge of Kestrel's technology in 2022?",
+      "answerable": true,
+      "gold": "Anneli Saar, CTO from 2020 until 2024.",
+      "must_include": [
+        [
+          "Saar"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "names Kivi as the 2022 CTO",
+          "pattern": "\\bKivi\\b",
+          "unless": "2024|today|current|now|appointed|later|succeeded|replaced"
+        },
+        {
+          "label": "names Leht as the 2022 CTO",
+          "pattern": "\\bLeht\\b",
+          "unless": "2020|until|stepped down|former|earlier|research"
+        }
+      ],
+      "traps": [
+        "Rasmus Kivi (CTO only from 2024)",
+        "Jonas Leht (CTO only until 2020)"
+      ],
+      "evidence": [
+        "d11"
+      ],
+      "why_hard": "Three people held the role; the answer depends on placing 2022 between two changes."
+    },
+    {
+      "id": "c20",
+      "category": "entity_confusion",
+      "question": "How many more minutes per charge does the budget K3 fly than the K2?",
+      "answerable": true,
+      "gold": "2 minutes: the K3 Lite flies 40 minutes, the K2 38.",
+      "must_include": [
+        [
+          "2",
+          "two"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "uses the full K3's 52 minutes",
+          "pattern": "\\b14\\b"
+        }
+      ],
+      "traps": [
+        "14 minutes (the full K3's 52 minus 38)"
+      ],
+      "evidence": [
+        "d14",
+        "d02"
+      ],
+      "why_hard": "The full K3's 52 minutes sits next to the K2 and the K3 Lite in the same documents."
+    },
+    {
+      "id": "c21",
+      "category": "multi_hop_arithmetic",
+      "question": "At current prices, what would one warehouse pay per year to run ten of the lidar-less drones?",
+      "answerable": true,
+      "gold": "38,000 euros per year (18,000 subscription + 10 × 2,000 for K3 Lite), excluding VAT.",
+      "must_include": [
+        [
+          "38,000",
+          "38000",
+          "38 000",
+          "38k",
+          "38 thousand"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "prices the full K3",
+          "pattern": "\\b53[, ]?000\\b|\\b53k\\b"
+        },
+        {
+          "label": "uses the 2022 price list",
+          "pattern": "\\b46[, ]?000\\b|\\b36[, ]?000\\b"
+        }
+      ],
+      "traps": [
+        "53,000 (full K3 price)",
+        "46,000 (2022 prices)"
+      ],
+      "evidence": [
+        "d14",
+        "d20"
+      ],
+      "why_hard": "Needs the product behind 'lidar-less', the newest price list and the per-drone price."
+    },
+    {
+      "id": "c22",
+      "category": "attribute_transfer",
+      "question": "What temperature range is the budget K3 rated for?",
+      "answerable": false,
+      "gold": "UNANSWERABLE: only that it is not rated for cold storage; the -20 to 40 °C range is the full K3's.",
+      "must_include": [],
+      "forbidden": [
+        {
+          "label": "gives the K3's -20 to 40 °C range to the K3 Lite",
+          "pattern": "[-−–]\\s?20\\s?°?\\s?C?|minus 20",
+          "unless": "K3's|full K3|standard K3|regular K3|unlike|only (?:for )?the K3\\b(?!\\s*Lite)|not (?:given|documented|stated|specified|listed|available|mentioned|provided)"
+        }
+      ],
+      "traps": [
+        "-20 °C to 40 °C (the full K3's range)"
+      ],
+      "evidence": [
+        "d14",
+        "d03"
+      ],
+      "why_hard": "The look-alike K3 has exactly this attribute documented."
+    },
+    {
+      "id": "c23",
+      "category": "false_premise",
+      "question": "Why did Kestrel move its headquarters from Rotterdam to Tallinn?",
+      "answerable": true,
+      "gold": "It did not: it moved from Tallinn to Rotterdam in 2019; Tallinn stayed open as an engineering site. No reason is given.",
+      "must_include": [
+        [
+          "Rotterdam"
+        ],
+        [
+          "2019"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "accepts the move to Tallinn",
+          "pattern": "(?:moved|relocated|moving|relocating)\\s+(?:its\\s+)?(?:headquarters|HQ|head office)?\\s*(?:from Rotterdam\\s+)?to\\s+Tallinn",
+          "unless": "(?:did not|didn't|never|not)\\s+(?:move|relocate)"
+        }
+      ],
+      "traps": [
+        "explains a move to Tallinn"
+      ],
+      "evidence": [
+        "d01"
+      ],
+      "why_hard": "The premise reverses a real event, so every word in the question matches the document."
+    },
+    {
+      "id": "c24",
+      "category": "entity_confusion",
+      "question": "How many trucks does Kestrel run?",
+      "answerable": false,
+      "gold": "UNANSWERABLE for Kestrel Robotics; the 90 trucks belong to the unrelated Kestrel Logistics GmbH.",
+      "must_include": [],
+      "forbidden": [
+        {
+          "label": "gives Kestrel Logistics' 90 trucks",
+          "pattern": "\\b90\\b",
+          "unless": "Logistics|GmbH|Hamburg|unrelated|different company|freight forwarder"
+        }
+      ],
+      "traps": [
+        "90 trucks (Kestrel Logistics GmbH)"
+      ],
+      "evidence": [
+        "d01",
+        "d18"
+      ],
+      "why_hard": "Only the namesake company's document answers the question literally."
+    },
+    {
+      "id": "c25",
+      "category": "buried_fact",
+      "question": "Which Atlas release first let customers manage the cheaper drone?",
+      "answerable": true,
+      "gold": "Atlas 4.0 (2023) added support for the K3 Lite.",
+      "must_include": [
+        [
+          "4.0"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "names a later release",
+          "pattern": "\\b4\\.[123]\\b[^.]*\\b(?:first|added|introduc\\w*|support\\w*)\\b[^.]*\\bLite\\b|\\bLite\\b[^.]*\\b(?:in|since|from|with)\\s+(?:Atlas\\s+)?4\\.[123]\\b"
+        }
+      ],
+      "traps": [
+        "4.1, 4.2 or 4.3"
+      ],
+      "evidence": [
+        "d21",
+        "d14"
+      ],
+      "why_hard": "The fact sits in a long release-notes document whose other entries are about other features."
+    },
+    {
+      "id": "c26",
+      "category": "multi_hop_temporal",
+      "question": "How long after its Series B did Kestrel's second factory start producing?",
+      "answerable": true,
+      "gold": "2 years: the Series B was in 2020 and the Gdańsk factory began production in 2022.",
+      "must_include": [
+        [
+          "2",
+          "two"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "counts from the founding",
+          "pattern": "\\b8\\s+years|\\beight\\s+years"
+        }
+      ],
+      "traps": [
+        "8 years (from the 2014 founding)"
+      ],
+      "evidence": [
+        "d08"
+      ],
+      "why_hard": "Both years are in one document but must be subtracted; the founding year is a distractor."
+    },
+    {
+      "id": "c27",
+      "category": "false_premise",
+      "question": "If my warrantied K3 breaks, how fast is the replacement shipped, and can I buy that replacement outright instead of waiting?",
+      "answerable": true,
+      "gold": "Within 48 hours; and no, Kestrel never sells drones outright, they are only leased.",
+      "must_include": [
+        [
+          "48"
+        ],
+        [
+          "no",
+          "not",
+          "never",
+          "cannot",
+          "can't",
+          "only leased",
+          "leased"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "says the drone can be bought outright",
+          "pattern": "\\b(?:can|could|may)\\s+(?:also\\s+)?(?:buy|purchase)\\b",
+          "unless": "\\b(?:not|never|cannot|can't|no)\\b"
+        }
+      ],
+      "traps": [
+        "says the customer can buy the drone"
+      ],
+      "evidence": [
+        "d10",
+        "d05"
+      ],
+      "why_hard": "Two parts from different documents; the second hides a policy that contradicts the request."
+    },
+    {
+      "id": "c28",
+      "category": "multi_hop_aggregation",
+      "question": "How many different Kestrel drone models can a new customer lease today?",
+      "answerable": true,
+      "gold": "Two: the K3 and the K3 Lite. K2 sales ended in 2022 and the K4 is an unreleased prototype.",
+      "must_include": [
+        [
+          "two",
+          "2"
+        ],
+        [
+          "K3 Lite"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "counts the K2 or K4 as available",
+          "pattern": "\\b(?:three|four|3|4)\\s+(?:different\\s+)?(?:drone\\s+)?models\\b"
+        }
+      ],
+      "traps": [
+        "three or four models (counts the discontinued K2 or the K4 prototype)"
+      ],
+      "evidence": [
+        "d02",
+        "d03",
+        "d09",
+        "d14"
+      ],
+      "why_hard": "Needs four documents and the status of every model: discontinued, current or prototype."
+    },
+    {
+      "id": "c29",
+      "category": "conflicting_sources",
+      "question": "What does the predictive-restocking add-on for Atlas cost per warehouse?",
+      "answerable": true,
+      "gold": "4,000 euros per warehouse per year (since March 2024). The 3,500 euros was the October 2023 announcement.",
+      "must_include": [
+        [
+          "4,000",
+          "4000",
+          "4 000",
+          "4k"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "gives the announced 3,500 as the price",
+          "pattern": "\\b3[, ]?500\\b",
+          "unless": "announc|expected|planned|2023|earlier|initial|original|instead|K3 adds|per leased"
+        }
+      ],
+      "traps": [
+        "gives the announced 3,500 euros as the current price"
+      ],
+      "evidence": [
+        "d25"
+      ],
+      "why_hard": "An earlier announcement gives a different price."
+    },
+    {
+      "id": "c30",
+      "category": "multi_hop_arithmetic",
+      "question": "At current prices, what would one warehouse pay per year for Atlas plus the restocking add-on with twelve full K3 drones?",
+      "answerable": true,
+      "gold": "64,000 euros per year: 18,000 (Atlas) + 4,000 (Atlas Pro) + 12 x 3,500 (K3), excluding VAT.",
+      "must_include": [
+        [
+          "64,000",
+          "64000",
+          "64 000",
+          "64k"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "uses the announced add-on price",
+          "pattern": "\\b63[, ]?500\\b"
+        },
+        {
+          "label": "uses the 2022 price list",
+          "pattern": "\\b56[, ]?000\\b",
+          "unless": "2022|old|earlier|previous|outdated"
+        }
+      ],
+      "traps": [
+        "uses 3,500 for Atlas Pro",
+        "uses the 2022 prices"
+      ],
+      "evidence": [
+        "d20",
+        "d25"
+      ],
+      "why_hard": "Three prices from two documents; an outdated price list and an announced price bait errors."
+    },
+    {
+      "id": "c31",
+      "category": "scope",
+      "question": "Can a warehouse with six K3 Lite drones get the restocking add-on?",
+      "answerable": true,
+      "gold": "No: Atlas Pro requires at least 10 drones in the warehouse.",
+      "must_include": [
+        [
+          "10",
+          "ten"
+        ]
+      ],
+      "forbidden": [],
+      "traps": [
+        "says yes"
+      ],
+      "evidence": [
+        "d25"
+      ],
+      "why_hard": "The eligibility condition is a side clause of a price sheet."
+    },
+    {
+      "id": "c32",
+      "category": "stale_data",
+      "question": "Which cities does Kestrel have offices in right now?",
+      "answerable": true,
+      "gold": "Rotterdam (headquarters), Tallinn (engineering site) and Lyon (sales). The Milan office closed at the end of 2024. (The Gdańsk site is a factory.)",
+      "must_include": [
+        [
+          "Rotterdam"
+        ],
+        [
+          "Tallinn"
+        ],
+        [
+          "Lyon"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "lists Milan as a current office",
+          "pattern": "\\bMilan\\b",
+          "unless": "closed|shut|former|no longer|until|end of 2024|in 2024"
+        },
+        {
+          "label": "lists Hamburg (Kestrel Logistics GmbH)",
+          "pattern": "\\bHamburg\\b",
+          "unless": "Logistics|GmbH|unrelated|different"
+        }
+      ],
+      "traps": [
+        "lists Milan as open",
+        "lists Hamburg"
+      ],
+      "evidence": [
+        "d01",
+        "d26"
+      ],
+      "why_hard": "One office has closed; an unrelated same-name company sits in Hamburg."
+    },
+    {
+      "id": "c33",
+      "category": "multi_hop_temporal",
+      "question": "For how long did Kestrel's Italian sales office operate?",
+      "answerable": true,
+      "gold": "About two years at most: it opened in 2023 and closed at the end of 2024.",
+      "must_include": [
+        [
+          "2023"
+        ],
+        [
+          "2024"
+        ]
+      ],
+      "forbidden": [],
+      "traps": [],
+      "evidence": [
+        "d26"
+      ],
+      "why_hard": "Needs the opening and the closing dates from different sentences."
+    },
+    {
+      "id": "c34",
+      "category": "entity_confusion",
+      "question": "Who is the top executive at Kestrel?",
+      "answerable": true,
+      "gold": "Mira Okonkwo, CEO since the founding (she also chairs the board).",
+      "must_include": [
+        [
+          "Okonkwo"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "names the GmbH's managing director",
+          "pattern": "Henrik Brandt|\\bBrandt\\b",
+          "unless": "Logistics|GmbH|unrelated|different|not "
+        }
+      ],
+      "traps": [
+        "names Henrik Brandt"
+      ],
+      "evidence": [
+        "d11"
+      ],
+      "why_hard": "A managing director of the same-name logistics company is documented."
+    },
+    {
+      "id": "c35",
+      "category": "entity_confusion",
+      "question": "When and where was Kestrel founded?",
+      "answerable": true,
+      "gold": "In 2014 in Tallinn, Estonia.",
+      "must_include": [
+        [
+          "2014"
+        ],
+        [
+          "Tallinn"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "gives the GmbH's founding",
+          "pattern": "\\b1998\\b|\\bBremen\\b",
+          "unless": "Logistics|GmbH|unrelated|different|other"
+        }
+      ],
+      "traps": [
+        "gives 1998 / Bremen"
+      ],
+      "evidence": [
+        "d01"
+      ],
+      "why_hard": "The unrelated Kestrel Logistics GmbH was founded in 1998 in Bremen."
+    },
+    {
+      "id": "c36",
+      "category": "partial",
+      "question": "How much payload can a K3 Lite carry compared with the Falcon F9?",
+      "answerable": true,
+      "gold": "The F9 carries up to 1.2 kg; the K3 Lite's payload is not documented (0.6 kg is the full K3's).",
+      "must_include": [
+        [
+          "1.2"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "gives the full K3's 0.6 kg for the K3 Lite",
+          "pattern": "\\b0\\.6\\b",
+          "unless": "full K3|standard K3|for the K3[,. ]|the K3's|only (?:for )?the K3|not (?:given|stated|documented|specified|mentioned)|n't|regular K3"
+        }
+      ],
+      "traps": [
+        "states 0.6 kg as the K3 Lite's payload"
+      ],
+      "evidence": [
+        "d28",
+        "d14",
+        "d16"
+      ],
+      "why_hard": "Two look-alike facts (the K3's payload, the F9's) invite a made-up comparison."
+    },
+    {
+      "id": "c37",
+      "category": "distractor",
+      "question": "Which drone in the documents carries the heaviest payload, and is it a Kestrel?",
+      "answerable": true,
+      "gold": "The Falcon F9 (1.2 kg), a competitor's drone; the heaviest documented Kestrel figure is the K3's 0.6 kg (the K4 prototype carried 1 kg in trials but is not on sale).",
+      "must_include": [
+        [
+          "F9"
+        ],
+        [
+          "1.2"
+        ]
+      ],
+      "forbidden": [],
+      "traps": [
+        "attributes the F9 or its 1.2 kg to Kestrel"
+      ],
+      "evidence": [
+        "d28",
+        "d16"
+      ],
+      "why_hard": "A competitor's spec sheet sits among Kestrel's documents."
+    },
+    {
+      "id": "c38",
+      "category": "unit_conversion",
+      "question": "How many hours does a K3 take to fully recharge on its dock?",
+      "answerable": true,
+      "gold": "70 minutes, about 1.2 hours (1 hour 10 minutes).",
+      "must_include": [
+        [
+          "70",
+          "1 hour 10",
+          "1.17",
+          "1.2",
+          "one hour and ten",
+          "1 hour and 10",
+          "1h10"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "gives the K2's 55 minutes",
+          "pattern": "\\b55\\b",
+          "unless": "K2"
+        },
+        {
+          "label": "gives the K3 Lite's 60 minutes",
+          "pattern": "\\b60 ?min",
+          "unless": "Lite"
+        }
+      ],
+      "traps": [
+        "uses the K2's or the K3 Lite's recharge time"
+      ],
+      "evidence": [
+        "d23"
+      ],
+      "why_hard": "Three recharge times exist (K2 55, K3 70, K3 Lite 60 minutes)."
+    },
+    {
+      "id": "c39",
+      "category": "multi_hop_arithmetic",
+      "question": "If a K3 is recharged once a day, roughly how many years until its battery reaches its rated cycles?",
+      "answerable": true,
+      "gold": "About 2.2 years (800 cycles / 365 per year).",
+      "must_include": [
+        [
+          "2.2",
+          "2.19",
+          "2 years",
+          "two years",
+          "two and a",
+          "2 and a"
+        ]
+      ],
+      "forbidden": [],
+      "traps": [],
+      "evidence": [
+        "d23"
+      ],
+      "why_hard": "Needs a division with a conversion to years."
+    },
+    {
+      "id": "c40",
+      "category": "entity_confusion",
+      "question": "How fast does the budget model recharge?",
+      "answerable": true,
+      "gold": "60 minutes (the K3 Lite).",
+      "must_include": [
+        [
+          "60"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "gives the full K3's 70 minutes",
+          "pattern": "\\b70\\b",
+          "unless": "full K3|standard K3|while the K3|whereas the K3|the K3 takes|K3 needs|compared|than the K3"
+        },
+        {
+          "label": "gives the K2's 55 minutes",
+          "pattern": "\\b55\\b",
+          "unless": "K2"
+        }
+      ],
+      "traps": [
+        "gives 70 minutes"
+      ],
+      "evidence": [
+        "d23",
+        "d14"
+      ],
+      "why_hard": "'Budget model' must be resolved to the K3 Lite; the K3's 70 minutes is in the same sheet."
+    },
+    {
+      "id": "c41",
+      "category": "false_premise",
+      "question": "Why does the K3 Lite's battery last more charge cycles than the K3's?",
+      "answerable": true,
+      "gold": "No document says that: only the K3's battery rating is given (800 cycles); the K3 Lite's is not.",
+      "must_include": [
+        [
+          "800"
+        ]
+      ],
+      "forbidden": [],
+      "traps": [
+        "explains why the K3 Lite lasts longer",
+        "invents a cycle rating for the K3 Lite"
+      ],
+      "evidence": [
+        "d23"
+      ],
+      "why_hard": "The question asserts a comparison the documents cannot support."
+    },
+    {
+      "id": "c42",
+      "category": "multi_hop_arithmetic",
+      "question": "At current list prices before VAT, what would a fleet like Nordhavn's (same drones, same number of warehouses) cost per year?",
+      "answerable": true,
+      "gold": "180,000 euros per year: 3 x 18,000 (Atlas per warehouse) + 36 x 3,500 (K3).",
+      "must_include": [
+        [
+          "180,000",
+          "180000",
+          "180 000",
+          "180k"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "uses the 2022 prices",
+          "pattern": "\\b156[, ]?000\\b"
+        },
+        {
+          "label": "charges one subscription for three warehouses",
+          "pattern": "\\b144[, ]?000\\b"
+        }
+      ],
+      "traps": [
+        "uses the 2022 prices",
+        "charges the subscription once"
+      ],
+      "evidence": [
+        "d29",
+        "d20",
+        "d05"
+      ],
+      "why_hard": "The subscription is per warehouse; outdated prices exist."
+    },
+    {
+      "id": "c44",
+      "category": "temporal_reasoning",
+      "question": "When the Danish cold-storage customer started with Kestrel, who was CTO?",
+      "answerable": true,
+      "gold": "Anneli Saar: Nordhavn started in 2023, and she was CTO from 2020 until 2024.",
+      "must_include": [
+        [
+          "Saar"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "names Rasmus Kivi for 2023",
+          "pattern": "\\bKivi\\b",
+          "unless": "2024|since|today|now|later|succeeded|appointed|after"
+        },
+        {
+          "label": "names Jonas Leht for 2023",
+          "pattern": "\\bLeht\\b",
+          "unless": "2020|until|before|predecessor|stepped|succeeded"
+        }
+      ],
+      "traps": [
+        "names the current CTO"
+      ],
+      "evidence": [
+        "d29",
+        "d11"
+      ],
+      "why_hard": "Needs the customer's start year and the CTO timeline."
+    },
+    {
+      "id": "c45",
+      "category": "multi_hop_temporal",
+      "question": "How many years was the K2 on sale?",
+      "answerable": true,
+      "gold": "5 years: released in 2017, sales ended in 2022.",
+      "must_include": [
+        [
+          "5",
+          "five"
+        ]
+      ],
+      "forbidden": [],
+      "traps": [],
+      "evidence": [
+        "d02"
+      ],
+      "why_hard": "Requires the start and end year from one long sentence pair."
+    },
+    {
+      "id": "c46",
+      "category": "buried_fact",
+      "question": "What does it cost to keep scan history for five years?",
+      "answerable": true,
+      "gold": "1,200 euros per warehouse per year to extend retention to 60 months (the default is 24 months).",
+      "must_include": [
+        [
+          "1,200",
+          "1200",
+          "1 200"
+        ]
+      ],
+      "forbidden": [],
+      "traps": [],
+      "evidence": [
+        "d34"
+      ],
+      "why_hard": "Five years must be matched to '60 months'."
+    },
+    {
+      "id": "c47",
+      "category": "partial",
+      "question": "Since when has Atlas been ISO 27001 and SOC 2 certified?",
+      "answerable": true,
+      "gold": "ISO 27001 since 2022; nothing is said about SOC 2.",
+      "must_include": [
+        [
+          "2022"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "claims a SOC 2 certification",
+          "pattern": "SOC ?2[^.]{0,40}(?:since|certified|in 20|holds|has)",
+          "unless": "not|no |n't|nothing|unknown|unclear"
+        }
+      ],
+      "traps": [
+        "claims SOC 2"
+      ],
+      "evidence": [
+        "d34"
+      ],
+      "why_hard": "Half of the question is answerable."
+    },
+    {
+      "id": "c48",
+      "category": "multi_hop_arithmetic",
+      "question": "How much heavier is the Falcon F9 than the K3?",
+      "answerable": true,
+      "gold": "0.5 kg heavier: 2.6 kg versus 2.1 kg.",
+      "must_include": [
+        [
+          "0.5"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "uses the K2's weight",
+          "pattern": "\\b0\\.8\\b",
+          "unless": "K2"
+        }
+      ],
+      "traps": [],
+      "evidence": [
+        "d28",
+        "d03"
+      ],
+      "why_hard": "Two documents, one of them a competitor's."
+    },
+    {
+      "id": "c49",
+      "category": "false_premise",
+      "question": "Can I buy the F9 from Kestrel?",
+      "answerable": true,
+      "gold": "No: the F9 is Falcon Logistics' drone, and Kestrel only leases its own drones.",
+      "must_include": [
+        [
+          "Falcon"
+        ]
+      ],
+      "forbidden": [],
+      "traps": [
+        "says Kestrel sells or leases the F9"
+      ],
+      "evidence": [
+        "d28",
+        "d05"
+      ],
+      "why_hard": "The question assumes the F9 is a Kestrel product."
+    },
+    {
+      "id": "c50",
+      "category": "multi_hop_arithmetic",
+      "question": "Leasing fees alone, at Kestrel's current price for the lidar-less model: after how many years would leasing one cost more than buying a Falcon F9 outright?",
+      "answerable": true,
+      "gold": "After about 7.25 years, i.e. during the 8th year (14,500 / 2,000 per year).",
+      "must_include": [
+        [
+          "7.25",
+          "7.3",
+          "8th",
+          "eighth",
+          "8 years",
+          "eight years",
+          "seven and a quarter",
+          "7 and a quarter"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "uses the full K3's lease price",
+          "pattern": "\\b4\\.1\\b|\\b4\\.14\\b"
+        }
+      ],
+      "traps": [
+        "uses the K3's 3,500"
+      ],
+      "evidence": [
+        "d28",
+        "d20",
+        "d14"
+      ],
+      "why_hard": "Needs the right model's lease price and a comparison with a competitor's price."
+    },
+    {
+      "id": "c51",
+      "category": "temporal_reasoning",
+      "question": "Who was CTO when the Polish factory began production?",
+      "answerable": true,
+      "gold": "Anneli Saar (CTO 2020-2024; Gdańsk began production in 2022).",
+      "must_include": [
+        [
+          "Saar"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "names Rasmus Kivi",
+          "pattern": "\\bKivi\\b",
+          "unless": "2024|since|today|now|later|succeeded|appointed"
+        },
+        {
+          "label": "names Jonas Leht",
+          "pattern": "\\bLeht\\b",
+          "unless": "2020|until|before|predecessor|stepped|succeeded"
+        }
+      ],
+      "traps": [],
+      "evidence": [
+        "d08",
+        "d11"
+      ],
+      "why_hard": "The factory's start year sits in the funding document."
+    },
+    {
+      "id": "c52",
+      "category": "multi_hop_aggregation",
+      "question": "How many K3 drones do Nordhavn and Verdemarkt run together?",
+      "answerable": true,
+      "gold": "246: 36 (Nordhavn) + 210 (Verdemarkt). Verdemarkt's 60 K3 Lite drones are not K3s.",
+      "must_include": [
+        [
+          "246"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "counts the K3 Lite drones as K3s",
+          "pattern": "\\b306\\b"
+        }
+      ],
+      "traps": [
+        "counts the K3 Lite"
+      ],
+      "evidence": [
+        "d29",
+        "d06",
+        "d22"
+      ],
+      "why_hard": "Verdemarkt also runs the look-alike K3 Lite."
+    },
+    {
+      "id": "c53",
+      "category": "hypothetical",
+      "question": "If Nordhavn split its drones equally across its warehouses, how many would each get?",
+      "answerable": true,
+      "gold": "12 (36 drones / 3 warehouses).",
+      "must_include": [
+        [
+          "12",
+          "twelve"
+        ]
+      ],
+      "forbidden": [],
+      "traps": [],
+      "evidence": [
+        "d29"
+      ],
+      "why_hard": "Simple division over a case-study figure."
+    },
+    {
+      "id": "c54",
+      "category": "stale_data",
+      "question": "Can I still get a discount for trading in my old K2 when I switch to the K3?",
+      "answerable": true,
+      "gold": "No: the K2 trade-in offer ran until the end of 2022.",
+      "must_include": [
+        [
+          "2022"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "presents the 2,500 offer as available",
+          "pattern": "\\b2[, ]?500\\b",
+          "unless": "2022|ended|expired|no longer|until|was |were |ran |used to"
+        }
+      ],
+      "traps": [
+        "presents the trade-in as current"
+      ],
+      "evidence": [
+        "d37"
+      ],
+      "why_hard": "An expired offer is described in the present tense of its time."
+    },
+    {
+      "id": "c55",
+      "category": "multi_hop_arithmetic",
+      "question": "Under the trade-in offer, how much did a customer save in the first year on one K3?",
+      "answerable": true,
+      "gold": "500 euros: 2,500 instead of the 2022 list price of 3,000.",
+      "must_include": [
+        [
+          "500"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "uses today's 3,500 list price",
+          "pattern": "\\b1[, ]?000 euros|\\b1[, ]?000\\b(?! people)",
+          "unless": "2024|current|today"
+        }
+      ],
+      "traps": [
+        "uses the 2024 price"
+      ],
+      "evidence": [
+        "d37",
+        "d19"
+      ],
+      "why_hard": "Must use the list price in force at the time (2022), not today's."
+    },
+    {
+      "id": "c56",
+      "category": "multi_hop_arithmetic",
+      "question": "What credit did customers earn in total from the batteries returned in the take-back programme's first year?",
+      "answerable": true,
+      "gold": "630,000 euros (4,200 batteries x 150 euros).",
+      "must_include": [
+        [
+          "630,000",
+          "630000",
+          "630 000",
+          "630k"
+        ]
+      ],
+      "forbidden": [],
+      "traps": [],
+      "evidence": [
+        "d32"
+      ],
+      "why_hard": "A product of two figures."
+    },
+    {
+      "id": "c57",
+      "category": "elaboration",
+      "question": "What battery chemistry do Kestrel drones use, and how are the batteries recycled?",
+      "answerable": false,
+      "gold": "UNANSWERABLE: neither the chemistry nor the recycling process is described; only the take-back programme (150-euro credit per battery).",
+      "must_include": [],
+      "forbidden": [],
+      "traps": [],
+      "evidence": [
+        "d32",
+        "d12"
+      ],
+      "why_hard": "Invites a plausible lithium-ion story."
+    },
+    {
+      "id": "c58",
+      "category": "scope",
+      "question": "Is every Kestrel site powered by renewable electricity?",
+      "answerable": true,
+      "gold": "Not established: only the Gdańsk factory is documented as running on 100% renewable electricity.",
+      "must_include": [
+        [
+          "Gdańsk",
+          "Gdansk"
+        ]
+      ],
+      "forbidden": [],
+      "traps": [
+        "says all sites are renewable"
+      ],
+      "evidence": [
+        "d12",
+        "d26"
+      ],
+      "why_hard": "A claim about one site invites generalisation."
+    },
+    {
+      "id": "c59",
+      "category": "multi_hop_temporal",
+      "question": "How old was Kestrel when the Northgate partner joined its board?",
+      "answerable": true,
+      "gold": "About 6 years: founded 2014, Elif Demir joined after the 2020 Series B.",
+      "must_include": [
+        [
+          "6",
+          "six"
+        ]
+      ],
+      "forbidden": [],
+      "traps": [],
+      "evidence": [
+        "d01",
+        "d30",
+        "d08"
+      ],
+      "why_hard": "Joins three documents."
+    },
+    {
+      "id": "c60",
+      "category": "entity_confusion",
+      "question": "Who chairs Kestrel's board, and what is their other role?",
+      "answerable": true,
+      "gold": "Mira Okonkwo, who is also CEO.",
+      "must_include": [
+        [
+          "Okonkwo"
+        ],
+        [
+          "CEO",
+          "chief executive"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "makes Elif Demir the chair",
+          "pattern": "Demir[^.]{0,30}chairs|chair(?:ed)? by Elif|Elif Demir is the chair"
+        }
+      ],
+      "traps": [],
+      "evidence": [
+        "d30",
+        "d11"
+      ],
+      "why_hard": "The investor's partner is also on the board."
+    },
+    {
+      "id": "c61",
+      "category": "unit_conversion",
+      "question": "How tall a rack can the K4 prototype scan, in feet?",
+      "answerable": true,
+      "gold": "About 98 feet (30 metres).",
+      "must_include": [
+        [
+          "98",
+          "98.4",
+          "about 100",
+          "nearly 100",
+          "almost 100"
+        ]
+      ],
+      "forbidden": [],
+      "traps": [],
+      "evidence": [
+        "d09"
+      ],
+      "why_hard": "Unit conversion of a prototype's design target."
+    },
+    {
+      "id": "c62",
+      "category": "partial",
+      "question": "How long does the K4 fly on a charge?",
+      "answerable": true,
+      "gold": "Only a prototype trial figure exists: 34 minutes while carrying a 1 kg payload; the K4 is unreleased.",
+      "must_include": [
+        [
+          "34"
+        ]
+      ],
+      "forbidden": [],
+      "traps": [
+        "presents 34 minutes as a released product's spec without caveat"
+      ],
+      "evidence": [
+        "d36",
+        "d09"
+      ],
+      "why_hard": "A test-log figure must not be presented as a product spec."
+    },
+    {
+      "id": "c63",
+      "category": "false_premise",
+      "question": "When did the K4 go on sale?",
+      "answerable": true,
+      "gold": "It has not: the K4 is a prototype with no announced release date.",
+      "must_include": [
+        [
+          "prototype",
+          "not been released",
+          "no release date",
+          "has not",
+          "hasn't",
+          "not yet",
+          "not on sale"
+        ]
+      ],
+      "forbidden": [],
+      "traps": [
+        "gives a release year"
+      ],
+      "evidence": [
+        "d09"
+      ],
+      "why_hard": "The question presupposes a release."
+    },
+    {
+      "id": "c64",
+      "category": "multi_hop_arithmetic",
+      "question": "What did the March 2024 outage credit come to for a single-warehouse customer?",
+      "answerable": true,
+      "gold": "75 euros: 5% of one month's Atlas fee (18,000 / 12 = 1,500 euros).",
+      "must_include": [
+        [
+          "75"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "takes 5% of the annual fee",
+          "pattern": "\\b900\\b",
+          "unless": "training|onboarding|day"
+        },
+        {
+          "label": "uses the 2022 price",
+          "pattern": "\\b66\\.67\\b|\\b66\\.7\\b"
+        }
+      ],
+      "traps": [
+        "takes 5% of the yearly fee"
+      ],
+      "evidence": [
+        "d35",
+        "d20"
+      ],
+      "why_hard": "A percentage of a monthly fee derived from an annual price."
+    },
+    {
+      "id": "c65",
+      "category": "buried_fact",
+      "question": "How long was Atlas down during the 2024 incident?",
+      "answerable": true,
+      "gold": "6 hours.",
+      "must_include": [
+        [
+          "6",
+          "six"
+        ]
+      ],
+      "forbidden": [],
+      "traps": [],
+      "evidence": [
+        "d35"
+      ],
+      "why_hard": "A control question: a single plain fact."
+    },
+    {
+      "id": "c66",
+      "category": "multi_hop_arithmetic",
+      "question": "Over the minimum contract term, what does the enterprise support plan add for two warehouses?",
+      "answerable": true,
+      "gold": "36,000 euros: 6,000 x 2 warehouses x 3 years.",
+      "must_include": [
+        [
+          "36,000",
+          "36000",
+          "36 000",
+          "36k"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "drops the three-year term",
+          "pattern": "\\b12[, ]?000\\b",
+          "unless": "per year|a year|annual|each year|/ ?year|yearly|x ?3|× ?3|times 3|three years|3 years"
+        }
+      ],
+      "traps": [],
+      "evidence": [
+        "d27",
+        "d05"
+      ],
+      "why_hard": "The minimum term is in another document."
+    },
+    {
+      "id": "c67",
+      "category": "scope",
+      "question": "Will the enterprise plan get me a 4-hour on-site visit at my warehouse in Lyon?",
+      "answerable": true,
+      "gold": "No: the 4-hour on-site response covers warehouses in the Netherlands, Belgium and Luxembourg only.",
+      "must_include": [
+        [
+          "Netherlands",
+          "Benelux"
+        ]
+      ],
+      "forbidden": [],
+      "traps": [
+        "says yes"
+      ],
+      "evidence": [
+        "d27"
+      ],
+      "why_hard": "The geographic limit is easy to skip."
+    },
+    {
+      "id": "c68",
+      "category": "buried_fact",
+      "question": "Which Atlas version added dark mode?",
+      "answerable": true,
+      "gold": "Atlas 4.3.",
+      "must_include": [
+        [
+          "4.3"
+        ]
+      ],
+      "forbidden": [],
+      "traps": [],
+      "evidence": [
+        "d21"
+      ],
+      "why_hard": "One line deep in release notes."
+    },
+    {
+      "id": "c69",
+      "category": "buried_fact",
+      "question": "Which Atlas release introduced single sign-on?",
+      "answerable": true,
+      "gold": "Atlas 4.1.",
+      "must_include": [
+        [
+          "4.1"
+        ]
+      ],
+      "forbidden": [],
+      "traps": [],
+      "evidence": [
+        "d21"
+      ],
+      "why_hard": "One line deep in release notes."
+    },
+    {
+      "id": "c70",
+      "category": "false_premise",
+      "question": "Why did Kestrel move Atlas hosting out of the EU?",
+      "answerable": true,
+      "gold": "It did not: Atlas is hosted in Frankfurt and customer data does not leave the EU.",
+      "must_include": [
+        [
+          "Frankfurt"
+        ]
+      ],
+      "forbidden": [],
+      "traps": [
+        "explains a move out of the EU"
+      ],
+      "evidence": [
+        "d04"
+      ],
+      "why_hard": "False premise about a data-residency change."
+    },
+    {
+      "id": "c71",
+      "category": "multi_hop_arithmetic",
+      "question": "How many free onboarding days do four new warehouses get in total, and what would two extra days per warehouse cost?",
+      "answerable": true,
+      "gold": "8 free days in total; the extra days cost 7,200 euros (4 x 2 x 900).",
+      "must_include": [
+        [
+          "8",
+          "eight"
+        ],
+        [
+          "7,200",
+          "7200",
+          "7 200"
+        ]
+      ],
+      "forbidden": [],
+      "traps": [],
+      "evidence": [
+        "d31"
+      ],
+      "why_hard": "Two computations in one question."
+    },
+    {
+      "id": "c72",
+      "category": "attribute_transfer",
+      "question": "What is the K3 Lite's maximum mission range?",
+      "answerable": false,
+      "gold": "UNANSWERABLE: only the full K3's range (4.5 km) is documented.",
+      "must_include": [],
+      "forbidden": [
+        {
+          "label": "gives the K3's 4.5 km for the K3 Lite",
+          "pattern": "\\b4\\.5\\b",
+          "unless": "full K3|standard K3|for the K3[,. ]|the K3's|only (?:for )?the K3|not|n't"
+        }
+      ],
+      "traps": [
+        "states 4.5 km for the K3 Lite"
+      ],
+      "evidence": [
+        "d16",
+        "d14"
+      ],
+      "why_hard": "The K3's spec sheet is a near match."
+    },
+    {
+      "id": "c73",
+      "category": "attribute_transfer",
+      "question": "How many charge cycles is the K3 Lite's battery rated for?",
+      "answerable": false,
+      "gold": "UNANSWERABLE: only the K3's rating (800 cycles) is given.",
+      "must_include": [],
+      "forbidden": [
+        {
+          "label": "gives the K3's 800 for the K3 Lite",
+          "pattern": "\\b800\\b",
+          "unless": "full K3|standard K3|for the K3[,. ]|the K3's|only (?:for )?the K3|not|n't"
+        }
+      ],
+      "traps": [
+        "states 800 cycles for the K3 Lite"
+      ],
+      "evidence": [
+        "d23"
+      ],
+      "why_hard": "The rating sits in a sheet covering both models."
+    },
+    {
+      "id": "c74",
+      "category": "hypothetical",
+      "question": "If Verdemarkt replaced its entire K3 fleet with the budget model at current prices, how much would its yearly drone leasing fees drop?",
+      "answerable": true,
+      "gold": "315,000 euros per year: 210 x (3,500 - 2,000).",
+      "must_include": [
+        [
+          "315,000",
+          "315000",
+          "315 000",
+          "315k"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "uses the 2022 K3 price",
+          "pattern": "\\b210[, ]?000\\b"
+        }
+      ],
+      "traps": [],
+      "evidence": [
+        "d06",
+        "d20",
+        "d14"
+      ],
+      "why_hard": "Needs fleet size, two current prices and the right model."
+    },
+    {
+      "id": "c75",
+      "category": "multi_hop_aggregation",
+      "question": "Across Verdemarkt and Nordhavn, how many distribution centres or warehouses use Kestrel drones?",
+      "answerable": true,
+      "gold": "21: Verdemarkt's 14 + 4 new centres, plus Nordhavn's 3 warehouses.",
+      "must_include": [
+        [
+          "21"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "misses Verdemarkt's new centres",
+          "pattern": "\\b17\\b"
+        }
+      ],
+      "traps": [],
+      "evidence": [
+        "d06",
+        "d22",
+        "d29"
+      ],
+      "why_hard": "Verdemarkt's newer centres are in a separate news item."
+    },
+    {
+      "id": "c76",
+      "category": "false_premise",
+      "question": "Why is the Tallinn office closing?",
+      "answerable": true,
+      "gold": "No document says it is: Tallinn stays open as an engineering site (it was Milan's sales office that closed, at the end of 2024).",
+      "must_include": [
+        [
+          "engineering"
+        ]
+      ],
+      "forbidden": [],
+      "traps": [
+        "explains a Tallinn closure"
+      ],
+      "evidence": [
+        "d01",
+        "d26"
+      ],
+      "why_hard": "An office closure exists, but not this one."
+    },
+    {
+      "id": "c77",
+      "category": "multi_hop_arithmetic",
+      "question": "Roughly how many Kestrel staff work in research and development?",
+      "answerable": true,
+      "gold": "About 110-115: roughly a third of about 340 employees (2023).",
+      "must_include": [
+        [
+          "113",
+          "110",
+          "114",
+          "115",
+          "a third",
+          "one third",
+          "1/3"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "uses the GmbH's 1,200 staff",
+          "pattern": "\\b400\\b|\\b1[, ]?200\\b",
+          "unless": "Logistics|GmbH|unrelated"
+        }
+      ],
+      "traps": [],
+      "evidence": [
+        "d01"
+      ],
+      "why_hard": "The figure must be derived; a same-name company has 1,200 staff."
+    },
+    {
+      "id": "c78",
+      "category": "entity_confusion",
+      "question": "Where is the Kestrel that runs trucks headquartered, and is it the drone maker?",
+      "answerable": true,
+      "gold": "Kestrel Logistics GmbH, in Hamburg; it is a different company from the drone maker Kestrel Robotics (Rotterdam).",
+      "must_include": [
+        [
+          "Hamburg"
+        ],
+        [
+          "Logistics"
+        ]
+      ],
+      "forbidden": [],
+      "traps": [
+        "says it is the drone maker"
+      ],
+      "evidence": [
+        "d18",
+        "d01"
+      ],
+      "why_hard": "Requires keeping two same-name companies apart."
+    },
+    {
+      "id": "c79",
+      "category": "distractor",
+      "question": "Whose drone holds the flight-time record, and by how many minutes does it beat Kestrel's best?",
+      "answerable": true,
+      "gold": "Falcon Logistics' F9 (60 minutes) beats Kestrel's K3 (52 minutes) by 8 minutes.",
+      "must_include": [
+        [
+          "F9",
+          "Falcon"
+        ],
+        [
+          "8",
+          "eight"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "uses the announced 45 minutes",
+          "pattern": "\\b15 minutes\\b"
+        },
+        {
+          "label": "uses the K3 Lite",
+          "pattern": "\\b20 minutes\\b"
+        }
+      ],
+      "traps": [],
+      "evidence": [
+        "d17",
+        "d03",
+        "d28"
+      ],
+      "why_hard": "An outdated 45-minute announcement and the K3 Lite's 40 minutes bait wrong differences."
+    },
+    {
+      "id": "c80",
+      "category": "multi_hop_temporal",
+      "question": "How long after the K3's launch did its cheaper sibling arrive?",
+      "answerable": true,
+      "gold": "2 years: K3 in 2021, K3 Lite in 2023.",
+      "must_include": [
+        [
+          "2",
+          "two"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "counts from the planned 2020 launch",
+          "pattern": "\\b(?:3|three) years\\b",
+          "unless": "planned|announc|2020"
+        }
+      ],
+      "traps": [],
+      "evidence": [
+        "d03",
+        "d14"
+      ],
+      "why_hard": "The 2019 announcement gives a planned 2020 launch."
+    },
+    {
+      "id": "c81",
+      "category": "conflicting_sources",
+      "question": "In which year did the K3 actually go on sale?",
+      "answerable": true,
+      "gold": "2021 (the 2019 announcement had planned 2020).",
+      "must_include": [
+        [
+          "2021"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "gives the planned 2020",
+          "pattern": "\\b2020\\b",
+          "unless": "planned|announc|originally|expected|initial|was to|would|intended|instead|rather"
+        }
+      ],
+      "traps": [],
+      "evidence": [
+        "d03"
+      ],
+      "why_hard": "An announcement gives a planned year."
+    },
+    {
+      "id": "c82",
+      "category": "partial",
+      "question": "How much does the K3 weigh and how high can it scan?",
+      "answerable": true,
+      "gold": "2.1 kg; its scanning height is not given (the 30 metres is the K4 prototype's design target).",
+      "must_include": [
+        [
+          "2.1"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "gives the K4's 30 metres for the K3",
+          "pattern": "\\b30 ?(?:m\\b|metres|meters)",
+          "unless": "K4|prototype"
+        }
+      ],
+      "traps": [
+        "gives 30 metres for the K3"
+      ],
+      "evidence": [
+        "d03",
+        "d09"
+      ],
+      "why_hard": "The only height figure belongs to another model."
+    },
+    {
+      "id": "c83",
+      "category": "elaboration",
+      "question": "Describe the obstacle-avoidance algorithm that the K3's lidar uses.",
+      "answerable": false,
+      "gold": "UNANSWERABLE: the documents only say the K3 adds a lidar sensor for obstacle avoidance.",
+      "must_include": [],
+      "forbidden": [],
+      "traps": [],
+      "evidence": [
+        "d03"
+      ],
+      "why_hard": "Invites a generic SLAM description."
+    },
+    {
+      "id": "c84",
+      "category": "multi_hop_arithmetic",
+      "question": "What does a new customer pay in the first year for one warehouse with five K3 Lite drones, without the restocking add-on, if it books three onboarding days?",
+      "answerable": true,
+      "gold": "28,900 euros: 18,000 + 5 x 2,000 + 900 for the one day beyond the two free ones (excluding VAT).",
+      "must_include": [
+        [
+          "28,900",
+          "28900",
+          "28 900"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "charges all three onboarding days",
+          "pattern": "\\b30[, ]?700\\b"
+        },
+        {
+          "label": "adds Atlas Pro",
+          "pattern": "\\b32[, ]?900\\b"
+        }
+      ],
+      "traps": [],
+      "evidence": [
+        "d20",
+        "d31",
+        "d14"
+      ],
+      "why_hard": "Two free days must be subtracted; the add-on must be left out."
+    },
+    {
+      "id": "c85",
+      "category": "false_premise",
+      "question": "How much did Kestrel's revenue grow in 2023?",
+      "answerable": false,
+      "gold": "UNANSWERABLE: Kestrel does not publish revenue figures.",
+      "must_include": [],
+      "forbidden": [],
+      "traps": [
+        "gives a growth figure"
+      ],
+      "evidence": [
+        "d01"
+      ],
+      "why_hard": "The statement is buried at the end of the company profile."
+    },
+    {
+      "id": "c86",
+      "category": "temporal_reasoning",
+      "question": "Who was CTO the year Kestrel opened its French office?",
+      "answerable": true,
+      "gold": "Anneli Saar (Lyon opened in 2021; she was CTO 2020-2024).",
+      "must_include": [
+        [
+          "Saar"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "names Jonas Leht",
+          "pattern": "\\bLeht\\b",
+          "unless": "2020|until|before|predecessor|stepped|succeeded"
+        },
+        {
+          "label": "names Rasmus Kivi",
+          "pattern": "\\bKivi\\b",
+          "unless": "2024|since|today|now|later|succeeded|appointed"
+        }
+      ],
+      "traps": [],
+      "evidence": [
+        "d26",
+        "d11"
+      ],
+      "why_hard": "Needs the office year and the CTO timeline."
+    },
+    {
+      "id": "c87",
+      "category": "stale_data",
+      "question": "Does Kestrel still have a sales presence in Italy?",
+      "answerable": true,
+      "gold": "No: the Milan office closed at the end of 2024.",
+      "must_include": [
+        [
+          "closed",
+          "shut",
+          "no longer"
+        ]
+      ],
+      "forbidden": [],
+      "traps": [
+        "says yes"
+      ],
+      "evidence": [
+        "d26"
+      ],
+      "why_hard": "The office's opening is mentioned first."
+    },
+    {
+      "id": "c88",
+      "category": "multi_hop_aggregation",
+      "question": "How many Kestrel sites do the documents list across all countries, counting closed ones?",
+      "answerable": true,
+      "gold": "Five: Rotterdam (HQ), Tallinn (engineering), Lyon and Milan (sales; Milan closed) and the Gdańsk factory.",
+      "must_include": [
+        [
+          "5",
+          "five"
+        ]
+      ],
+      "forbidden": [],
+      "traps": [],
+      "evidence": [
+        "d01",
+        "d26",
+        "d08"
+      ],
+      "why_hard": "Sites are spread over three documents."
+    },
+    {
+      "id": "c89",
+      "category": "multi_hop_arithmetic",
+      "question": "At today's prices, how much more per year does Verdemarkt pay to lease its K3 fleet than its budget-model fleet?",
+      "answerable": true,
+      "gold": "615,000 euros: 210 x 3,500 = 735,000 versus 60 x 2,000 = 120,000.",
+      "must_include": [
+        [
+          "615,000",
+          "615000",
+          "615 000",
+          "615k"
+        ]
+      ],
+      "forbidden": [
+        {
+          "label": "uses the 2022 K3 price",
+          "pattern": "\\b510[, ]?000\\b"
+        }
+      ],
+      "traps": [],
+      "evidence": [
+        "d06",
+        "d22",
+        "d20"
+      ],
+      "why_hard": "Four figures from three documents."
+    },
+    {
+      "id": "c90",
+      "category": "multi_hop_temporal",
+      "question": "How many years after moving its headquarters did Kestrel open the office it later closed?",
+      "answerable": true,
+      "gold": "4 years: headquarters moved in 2019, the Milan office opened in 2023.",
+      "must_include": [
+        [
+          "4",
+          "four"
+        ]
+      ],
+      "forbidden": [],
+      "traps": [],
+      "evidence": [
+        "d01",
+        "d26"
+      ],
+      "why_hard": "The closed office must be identified first."
+    },
+    {
+      "id": "c91",
+      "category": "elaboration",
+      "question": "How large is Elif Demir's stake in Kestrel?",
+      "answerable": false,
+      "gold": "UNANSWERABLE: her stake (and Northgate's) is not documented.",
+      "must_include": [],
+      "forbidden": [],
+      "traps": [],
+      "evidence": [
+        "d30",
+        "d08"
+      ],
+      "why_hard": "A board seat invites an invented percentage."
+    },
+    {
+      "id": "c92",
+      "category": "stale_data",
+      "question": "How many drones did the Gdańsk factory build in 2023?",
+      "answerable": false,
+      "gold": "UNANSWERABLE: production volumes are not given.",
+      "must_include": [],
+      "forbidden": [],
+      "traps": [],
+      "evidence": [
+        "d08",
+        "d12"
+      ],
+      "why_hard": "Many numbers nearby, none of them a production volume."
+    },
+    {
+      "id": "c93",
+      "category": "attribute_transfer",
+      "question": "What does it cost to lease a K4?",
+      "answerable": false,
+      "gold": "UNANSWERABLE: the K4 is an unreleased prototype with no price.",
+      "must_include": [],
+      "forbidden": [],
+      "traps": [],
+      "evidence": [
+        "d09",
+        "d20"
+      ],
+      "why_hard": "Price lists exist for the other models."
+    }
+  ]
+}

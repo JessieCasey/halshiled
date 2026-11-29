@@ -1,0 +1,5 @@
+metric,config,Δ (pp),95% CI lo,95% CI hi,cases +/-,p (perm),p (Holm),p (McNemar),significant
+c&c,team+opt+guardian,-1.0,-9.0,7.000000000000001,7/8,1.0,1.0,1.0,
+c&c,team+opt+guardian+critic,7.000000000000001,-1.0,15.0,13/6,0.1662,0.3324,0.1670684814453125,
+halluc,team+opt+guardian,0.0,-8.0,8.0,8/8,1.0,1.0,1.0,
+halluc,team+opt+guardian+critic,-9.0,-17.0,-1.0,5/14,0.0665,0.133,0.063568115234375,

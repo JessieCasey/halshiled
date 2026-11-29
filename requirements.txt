@@ -1,0 +1,16 @@
+# Бібліотека (редаговане встановлення з теки halshield/)
+-e ./halshield
+
+# Тестова система, вебсервер, експерименти
+langgraph>=0.2
+pandas>=2.0
+matplotlib>=3.8
+tabulate>=0.9
+fastapi>=0.110
+uvicorn[standard]>=0.29
+
+# Тести й стиль
+pytest>=8
+ruff>=0.6
+pydantic>=2
+# streamlit>=1.35   # лише для старого інтерфейсу test_workflow/ui.py (tests/test_ui.py без нього пропускається)

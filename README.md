@@ -1,30 +1,117 @@
-# halshield
+# 📘 halshield
 
-Hallucination guards for [LangGraph](https://langchain-ai.github.io/langgraph/) multi-agent apps.
-Add one line per agent: `halshield` checks what the agent wrote against your documents, removes claims the
-documents do not support, corrects wrong figures and names, and passes the checked text on.
-Your nodes, prompts and state schema stay as they are.
+> Python-бібліотека, яка підключається до мультиагентної системи на LangGraph і зменшує кількість галюцинацій
+> у відповідях агентів, перевіряючи їхні тексти за документами.
 
-- **Code first, model second.** Numbers, names and look-alike entities are checked by code; only suspicious
-  sentences go to the model, in one short call.
-- **The model judges, code edits.** The model returns verdicts, not rewritten text, so everything that is not
-  fixed stays byte for byte.
-- **Never breaks your graph.** If an API call fails or the reply is garbled, the original text passes through
-  (reported in `flags`).
-- Sync and async nodes, three effort levels, an optional local checker (MiniCheck, HHEM), token and cost tracking.
+Програмна частина кваліфікаційної роботи магістра «Методи виявлення та запобігання галюцинаціям у
+мультиагентних системах на базі великих мовних моделей».
 
-## Install
+---
+
+## 👤 Автор
+
+- **ПІБ**: Комаров Артем
+- **Група**: ФеІМ-21с, спеціальність F3 «Комп’ютерні науки»
+- **Керівник**: Кушнір О. О.
+- **Кафедра**: радіофізики та комп’ютерних технологій, факультет електроніки та комп’ютерних технологій,
+  Львівський національний університет імені Івана Франка
+- **Дата виконання**: 29.11.2026
+
+---
+
+## 📌 Загальна інформація
+
+- **Тип проєкту**: бібліотека Python + тестова мультиагентна система + демонстраційний вебзастосунок
+- **Мова програмування**: Python 3.10+ (бібліотека, сервер, експерименти), TypeScript (інтерфейс)
+- **Фреймворки / Бібліотеки**: LangGraph, OpenAI API, NumPy, pandas, FastAPI, uvicorn, React, Vite, pytest
+- **Моделі**: gpt-4o-mini (агенти), gpt-4.1-mini (перевірки й суддя), gpt-4.1-nano (оптимізатор),
+  text-embedding-3-small (пошук доказів); усі хмарні, через OpenAI API
+
+---
+
+## 🧠 Опис функціоналу
+
+- 🛡️ **Guardian** – перевіряє текст кожного захищеного агента за документами: код звіряє числа, назви, обчислені
+  значення, застарілі джерела й суперечливі значення; мовній моделі передаються лише підозрілі речення; правки
+  (видалити непідтверджене речення або замінити значення на значення з документа) вносить код
+- ✂️ **PromptOptimizer** – скорочує вхідні тексти агентів і перевіряє кодом, що збереглися всі числа, назви,
+  заперечення й умови
+- 🔌 Підключення до готового графа LangGraph одним рядком на агента: `guard(node, sources=docs)`
+- 🧯 Відмовостійкість: помилка API чи некоректна відповідь моделі не ламає граф – текст лишається без змін
+- 💰 Облік токенів, викликів і вартості за агентами та методами перевірки
+- 🧪 Тестова система (пошук → дослідник → аналітик → автор), бенчмарк Kestrel (92 питання), набір HotpotQA,
+  суддя-LLM, рубрика, парні статистичні тести – для відтворення експериментів C1–C3 з роботи
+- 🌐 Вебзастосунок: одне питання без захисту і з halshield поруч, анімація роботи, результати експериментів
+
+Результат (розділ 3 роботи): на бенчмарку Kestrel частка відповідей з галюцинаціями знизилась з 54,3 % до
+37,0 %, частка помилок першого агента, що дійшли до клієнта, – з 64,6 % до 13,8 %; додатково ≈ 1,25 $ на
+1000 питань і 3,5 с на відповідь.
+
+---
+
+## 🧱 Опис основних класів / файлів
+
+| Клас / Файл | Призначення |
+|---|---|
+| `halshield/src/halshield/guard.py` – `guard()` | обгортка вузла LangGraph: запускає вузол і перевіряє його текст |
+| `halshield/src/halshield/guardian.py` – `Guardian` | набір перевірок для агента, пресети `fast` / `balanced` / `thorough` |
+| `halshield/src/halshield/layers/claim_check.py` – `ClaimCheck` | перевірка тверджень: детерміновані правила, запит до моделі, застосування вердиктів |
+| `halshield/src/halshield/layers/premise_check.py`, `calc_check.py`, `cove.py`, `critic.py` | інші методи: хибні передумови, арифметика, Chain-of-Verification, критик |
+| `halshield/src/halshield/optimizer.py` – `PromptOptimizer` | стиснення вхідних текстів зі збереженням фактів |
+| `halshield/src/halshield/arithmetic.py` | обчислювані значення (суми, різниці, відсотки), які не вважаються вигадкою |
+| `halshield/src/halshield/run_context.py` – `RunContext` | облік токенів і викликів за мітками |
+| `halshield/src/halshield/llm/` | клієнти OpenAI, кеш відповідей (SQLite) |
+| `halshield/src/halshield/retrieval/` | гібридний пошук фрагментів документів, адаптер LangChain |
+| `test_workflow/workflow.py` | тестова мультиагентна система без захисту і з `guard(...)` |
+| `test_workflow/run_experiments.py`, `run_eval.py`, `analyze.py` | запуск експериментів, оцінювання, статистика й графіки |
+| `test_workflow/evaluation/` | суддя-LLM, рубрика, вартість, статистичні тести |
+| `test_workflow/bench_large.json`, `bench_hotpot.json` | бенчмарк Kestrel (92 питання) і 100 питань HotpotQA |
+| `test_workflow/server.py` | сервер FastAPI: лише REST API для вебінтерфейсу (порт 8000) |
+| `test_workflow/web/` | окремий вебінтерфейс на React + Vite (порт 5173): `src/App.tsx`, вкладки `src/tabs/Assistant.tsx`, `Flow.tsx`, `Results.tsx` |
+| `tests/` | 475 автоматичних тестів pytest без звернень до API |
+| `results/thesis/` | результати експериментів, наведені в роботі |
+| `docs/` | документація англійською: API бібліотеки, оцінювання, протокол експериментів |
+
+Тека `halshield/` містить лише код бібліотеки (`halshield/src/halshield/`) і її `pyproject.toml`. Тести (`tests/`), тестова система й експерименти (`test_workflow/`), документація (`docs/`), скриншоти і результати (`results/`) лежать у корені проєкту (інша тека результатів задається змінною `HALSHIELD_RESULTS`).
+
+---
+
+## ▶️ Як запустити проєкт «з нуля»
+
+Потрібні Python 3.10+ і Node.js 18+. Ключ OpenAI потрібен лише для режиму «Живий» і для запуску експериментів
+(тести та режим «Збережені» працюють без нього).
 
 ```bash
-pip install halshield
+unzip 2026_elct_f3_magister_komarov_as_code.zip && cd 2026_elct_f3_magister_komarov_as_code
+
+python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -r requirements.txt                         # бібліотека + залежності сервера й тестів
+cp .env.example .env                                    # вписати OPENAI_API_KEY (необов'язково)
 ```
 
-Python 3.10+. Set `OPENAI_API_KEY` in the environment or in a `.env` file (the default model is `gpt-4o-mini`,
-override with `HALSHIELD_MODEL`; embeddings: `HALSHIELD_EMBED_MODEL`). `halshield` does not depend on LangGraph
-itself: `guard` wraps any callable node. Optional extras: `pip install "halshield[langchain]"` (LangChain
-retrievers), `pip install "halshield[local]"` (local HHEM checker).
+**Бекенд** (перший термінал, API на http://localhost:8000/api):
 
-## Quick start
+```bash
+python test_workflow/server.py
+```
+
+**Фронтенд** (другий термінал, інтерфейс на http://localhost:5173):
+
+```bash
+cd test_workflow/web && npm ci && npm run dev
+```
+
+**Тести бібліотеки** (без ключа, до 15 с):
+
+```bash
+python -m pytest -q        # 475 тестів
+ruff check .               # стиль коду
+```
+
+**Експерименти C1–C3** (необов'язково): `python test_workflow/run_experiments.py --dry-run --limit 4` – репетиція без API;
+`python test_workflow/run_experiments.py --estimate` – оцінка вартості повного прогону.
+
+### Приклад використання бібліотеки
 
 ```python
 from typing import TypedDict
@@ -44,106 +131,285 @@ class State(TypedDict, total=False):
     answer: str
 
 
-def writer(state: State) -> dict:  # your existing agent (an LLM call in real life)
+def writer(state: State) -> dict:                  # ваш агент (у реальному графі – виклик LLM)
     return {"answer": "The K2 flies for up to 52 minutes on a single charge."}
 
 
 graph = StateGraph(State)
-graph.add_node("writer", guard(writer, sources=DOCS, on_check=lambda before, after, notes: print(notes)))
+graph.add_node("writer", guard(writer, sources=DOCS))   # ← єдиний рядок, що додає захист
 graph.add_edge(START, "writer")
 graph.add_edge("writer", END)
 
-app = graph.compile()
-print(app.invoke({"question": "How long does the K2 fly?"})["answer"])
+print(graph.compile().invoke({"question": "How long does the K2 fly?"})["answer"])
 ```
 
-`guard` runs `writer` unchanged, then checks `state["answer"]` against `DOCS`. The `52` is not in the documents,
-so the checked answer carries the documented figure instead; `on_check` receives the text before and after and
-the list of changes.
+`guard` запускає вузол без змін і перевіряє текст у `state["answer"]` за документами `DOCS`. Для кількох агентів:
+`guard(researcher, sources=DOCS, answer="notes")`. Опис бібліотеки для PyPI – `halshield/README.md`, повна документація – `docs/library.md`.
 
-Several agents that share the same documents:
+### Рівні захисту (`Protection`)
+
+Для вузлів, написаних під halshield (читають `context`, `instructions`, `temperature`, повертають `answer`,
+`sources`, `confidence`), силу захисту обирають так:
 
 ```python
-graph.add_node("researcher", guard(researcher, sources=DOCS, answer="notes"))   # checks state["notes"]
-graph.add_node("analyst", guard(analyst, sources=DOCS, answer="analysis"))
-graph.add_node("writer", guard(writer, sources=DOCS, effort="thorough"))        # checks state["answer"]
+from halshield import Protection, Shield
+
+shield = Shield(Protection.MEDIUM, sources=DOCS)       # або Shield("medium", sources=DOCS)
+graph.add_node("writer", shield.wrap(writer))
 ```
 
-## Options
+Рівень – це готовий набір шарів навколо вузла (у списку – від вузла назовні). Кожен рівень містить попередній,
+крім `ADAPTIVE`, який вмикає сильні перевірки лише для ризикових відповідей.
 
-| argument | meaning |
-|---|---|
-| `sources` / `retriever` | the documents to check against: a `{id: text}` dict, a list of strings, or a retriever |
-| `answer`, `question`, `context` | state keys: the text to check (default `"answer"`), the task (default `"question"`), optional input documents |
-| `effort` | how much of the checking is done by the model: `"cheap"`, `"balanced"` (default) or `"thorough"` (see [Effort levels](#effort-levels)) |
-| `mode` | `"fix"` (default) edits the text; `"flag"` leaves it and only reports into the state key given as `flags` |
-| `premise` | `True` also corrects answers that accept a false premise in the question (final agent) |
-| `checker` | local support model (`"minicheck"`, `"hhem"`, `"auto"`) that clears sentences for free before any LLM call |
-| `model` | a different, cheaper model for the checks, e.g. `"gpt-4.1-nano"` |
-| `on_error` | `"pass"` (default) keeps the text if a check fails; `"raise"` re-raises |
-
-## Effort levels
-
-Every sentence of the checked text is first matched to its passages in your documents and examined **by code**:
-are its numbers and names in the passages, does it talk about the same subject (a "K3 Lite" given the "K3"'s
-figure is a look-alike), does it share enough words with its passage, is it a computed value. Sentences that pass
-are left alone. `effort` decides what happens to the rest and how many sentences the model sees.
-
-| | `"cheap"` | `"balanced"` (default) | `"thorough"` |
+| Рівень | Шари (ближче до вузла – перші) | Викликів LLM на питання | Коротко |
 |---|---|---|---|
-| Who decides | code only | code finds suspects, the model judges them | the model judges every factual sentence |
-| Model calls for checking | none | usually 0 or 1 short call per agent text, only if code found suspects | one call per batch of all factual sentences |
-| Unsupported sentence | removed if it is about a look-alike subject or names things the documents never mention | removed on the model's verdict | removed on the model's verdict |
-| Wrong number or name | only reported in `flags`, text unchanged | corrected, if the right value is in the documents | corrected, if the right value is in the documents |
-| Catches | obvious errors: wrong subject, invented names | the above plus wrong figures and unsupported claims that code could spot | the above plus subtle errors code cannot see (wrong relation, wrong date, claims without numbers) |
-| Cost and latency | lowest, no extra tokens | low: most sentences never reach the model | highest: every factual sentence is sent to the model |
+| `MINIMAL` | `RAGGrounding(k=4)` | 1 | пошук у документах + обов'язкові цитати |
+| `MEDIUM` | `SelfConsistency`, `RAGGrounding(k=4, rewrite_queries=3)` | 3, якщо перші дві вибірки збігаються, інакше 5 | + переписування запитів і голосування вибірок |
+| `MAXIMUM` | `SelfConsistency`, `RAGGrounding(k=4, rewrite_queries=3)`, `CoVe`, `Critic`, `Abstain(0.7)` | 7–9 | + верифікація, критик, відмова |
+| `ADAPTIVE` | `RAGGrounding(k=4, rewrite_queries=3)`, `Escalate([CalcCheck, CoVe, Critic, Abstain(0.7)])` | 2 для безпечних, до ≈7 для ризикових | перевірки `MAXIMUM` лише там, де відповідь виглядає ризиково |
 
-Notes:
+**Вимоги до вузла:** читає `state["question"]` і `state["context"]` (список рядків `"[id] текст"`), виконує
+`state["instructions"]` (правило цитування додають шари), враховує `state["temperature"]` (з `MEDIUM`), повертає
+`answer`, `sources`, `confidence` (0–1). Повний приклад вузла – `docs/library.md`.
 
-- The model never rewrites the text. It returns a verdict per sentence; code removes the sentence or substitutes
-  a value taken from your documents. Everything else stays byte for byte, in all three levels.
-- "Suspicious" means that code found a reason to doubt a sentence: a number or name missing from its passages, a
-  look-alike subject, little overlap with its passage, or a value the agent computed itself.
-- `"cheap"` makes no checking calls, but your documents are still embedded once to find the passages, unless you
-  pass your own `retriever`. Add `checker="minicheck"` or `"hhem"` to let a local model also remove sentences it
-  scores as unsupported.
-- With a local `checker`, `"balanced"` sends to the model only the suspects the local model could not clear.
-  `"thorough"` skips the local model and asks the LLM about everything.
-- Start with `"balanced"`. Use `"cheap"` for high-volume or latency-critical agents, and `"thorough"` for the
-  agent that writes the final answer to the user. `mode="flag"` works at every level when you want to measure
-  before you let the library edit anything.
-- `Guardian` presets map to the same levels: `"fast"` = `cheap`, `"balanced"` = `balanced`, `"thorough"` =
-  `thorough` plus arithmetic recomputation on every agent and Chain-of-Verification on the final one.
+#### `Protection.MINIMAL` – відповідь, прив'язана до документів
 
-## More building blocks
+**Шари:** `RAGGrounding(k=4)`. Вузол викликається один раз; окрім нього, моделей не викликається (є лише ембеддинги).
+
+1. **Пошук.** Документи діляться на абзаци й індексуються гібридним пошуком (ембеддинги + ключові слова). 4 найближчі
+   фрагменти потрапляють у `state["context"]` як `"[id] текст"`.
+2. **Правило цитування.** До `state["instructions"]` додається вимога: відповідати лише за контекстом і закінчувати
+   кожне речення з фактом `[id]` фрагмента.
+3. **Вузол відповідає.**
+4. **Фільтр цитат (код).** Речення без цитати видаляється. Без цитати лишаються лише «X не згадується» та висновки
+   «Therefore ...» (вони успадковують цитати попередніх речень).
+5. **Фільтр схожих назв (код).** Речення з цитатою видаляється, якщо фрагмент говорить лише про схожий продукт
+   (у відповіді «K3 Lite», а фрагмент про «K3»).
+6. `sources` перебудовується з цитат, що лишилися. Якщо не лишилося нічого – відповідь стає
+   `"Not enough information to answer."`; кожне видалення записується в `flags`.
+
+**Увімкнено:** пошук, правило цитування, фільтр цитат, фільтр схожих назв. **Вимкнено:** переписування запитів,
+вибірки, верифікація, відмова за впевненістю.
+**Ловить:** вигадані речення без цитат, факти, перенесені зі схожого продукту.
+**Пропускає:** хибне число, яке вузол приписав справжньому фрагменту; арифметичні помилки й помилки в умовах.
+**Коли обирати:** потрібні дешеві й швидкі виклики, або як базова лінія для порівняння інших рівнів.
+
+#### `Protection.MEDIUM` – переписані запити та голосування
+
+**Шари:** `SelfConsistency(n=3, temperature=0.8)` всередині `RAGGrounding(k=4, rewrite_queries=3)`. Усе з `MINIMAL` плюс:
+
+1. **Переписування запитів (1 виклик LLM).** Питання переписується у 3 запити «у стилі документа» й одне гіпотетичне
+   речення-відповідь (HyDE). Кожен запит шукається, рейтинги зливаються (reciprocal rank fusion): додається до 4
+   фрагментів. Це виправляє розбіжність лексики («head of technology» і «CTO») та багатокрокові питання. Пошук і
+   переписування виконуються один раз – усі вибірки бачать однаковий контекст.
+2. **Самоузгодженість (2–3 виклики вузла паралельно, температура 0.8).** Спочатку 2 вибірки. Якщо вони називають
+   ті самі числа з тих самих фрагментів – береться перша, решта пропускається (усього 3 виклики LLM). Інакше береться
+   третя вибірка й один виклик LLM обирає найузгодженішу (усього 5). Впевненість обмежується ступенем згоди вибірок.
+3. На переможній відповіді працюють фільтр цитат і фільтр схожих назв.
+
+**Увімкнено:** все з `MINIMAL`, переписування запитів із HyDE, голосування 3 вибірок із раннім зупинком.
+**Вимкнено:** перевірочні питання, критик, відмова за впевненістю.
+**Додатково ловить:** помилки, що не повторюються між вибірками, промахи пошуку.
+**Потрібно:** вузол, що враховує `state["temperature"]`.
+**Коли обирати:** найкраща точність за ціною: на бенчмарку частка правильних і чистих відповідей така сама, як у `MAXIMUM`, приблизно вдвічі швидше, але `MAXIMUM` галюцинує помітно рідше (8 % проти 23 %), бо ще верифікує й відмовляє.
+
+#### `Protection.MAXIMUM` – найменше галюцинацій
+
+**Шари:** `SelfConsistency`, `RAGGrounding(k=4, rewrite_queries=3)`, `CoVe`, `Critic`, `Abstain(0.7)`. Усе з `MEDIUM` і ще три перевірки:
+
+1. **Chain-of-Verification, `CoVe` (3 виклики LLM).** Кожне твердження відповіді (до 3) стає перевірочним питанням;
+   на всі питання відповідають лише за контекстом, **не бачачи чернетки**; видаляються тільки твердження, які спростувала
+   їхня власна перевірка.
+2. **`Critic` (1 виклик LLM).** Модель-рецензент читає відповідь разом із цитованими фрагментами й переписує її без
+   тверджень, яких контекст не підтверджує. Впевненість ніколи не зростає, цитати збережених речень повертаються.
+3. **`Abstain(threshold=0.7)` (без моделі).** Якщо впевненість нижча за 0.7 або не лишилося відповіді чи джерел –
+   відповідь замінюється на `"Not enough information to answer."`, причину записано в `flags`.
+
+**Увімкнено:** усе перелічене. **Вимкнено:** CalcCheck (арифметика), пропуск перевірок за ризиком.
+**Додатково ловить:** твердження, яких цитований фрагмент насправді не підтверджує, та відповіді, у яких система не впевнена
+(їх відхиляють, а не вгадують).
+**Ціна:** найбільша вартість і затримка, найбільше відмов: відповідає на менше питань, але галюцинує найменше.
+**Коли обирати:** хибна відповідь коштує дорожче за відсутність відповіді.
+
+#### `Protection.ADAPTIVE` – сильні перевірки лише для ризикових відповідей
+
+**Шари:** `RAGGrounding(k=4, rewrite_queries=3)`, далі `Escalate([CalcCheck, CoVe, Critic, Abstain(0.7)])`.
+
+1. **Одна відповідь із прив'язкою до документів:** переписування запитів, пошук, один виклик вузла, фільтри цитат і
+   схожих назв (усього 2 виклики LLM).
+2. **Оцінка ризику (код, без моделі).** Кожен сигнал додає свою вагу; відповідь передається на перевірки, коли сума
+   досягає `escalate_at` (типово 1.0):
+
+   | Сигнал | Вага | Спрацьовує, коли |
+   |---|---|---|
+   | `abstained` | 1.0 | не лишилося обґрунтованого тексту |
+   | `low_confidence` | 1.0 | впевненість вузла нижча за 0.8 |
+   | `dropped_sentences` | 1.0 | заземлення видалило речення без цитат або зі схожою назвою |
+   | `derived_numbers` | 1.0 | у відповіді є числа, яких немає в контексті (обчислені) |
+   | `aggregate_question` | 0.5 | «скільки», суми, різниці, ціни, роки між подіями |
+   | `premise_question` | 0.5 | питання «чому ...», «після ...» – часто з хибною передумовою |
+   | `multi_source` | 0.5 | відповідь поєднує два й більше фрагментів |
+   | `partial_answer` | 0.5 | факти вперемішку з «не згадується» |
+
+3. **Низький ризик:** відповідь приймається без змін (2 виклики). **Високий ризик:** перевірки працюють над уже
+   готовою відповіддю (другого виклику вузла немає): `CalcCheck` (перераховує обчислені числа: модель записує вираз,
+   код його обчислює й виправляє розбіжності), далі `CoVe`, `Critic`, `Abstain(0.7)` (до ≈7 викликів). У результаті
+   є поля `risk`, `escalated` і запис у `flags` із сигналами, що вплинули на рішення.
+
+**Увімкнено:** пошук і фільтри цитат для всіх, перерахунок арифметики й верифікація для ризикових відповідей.
+**Вимкнено:** голосування вибірок.
+**Коли обирати:** більшість питань прості, а перевірки `MAXIMUM` потрібні лише там, де вони виправдані.
+Менше значення `escalate_at` – більше відповідей перевіряється.
+
+#### Параметри і зміна рівня
 
 ```python
-from halshield import Guardian, PromptOptimizer
-
-guardian = Guardian(DOCS, preset="balanced")               # shared index and checks for every agent
-graph.add_node("researcher", guardian.wrap(researcher, answer="notes"))
-graph.add_node("writer", guardian.wrap(writer, final=True))  # the final agent also gets the premise check
-
-optimizer = PromptOptimizer()                               # shortens prompts, keeps every number, name, negation
-short = optimizer.optimize(long_prompt).text
+Shield(Protection.MAXIMUM, sources=DOCS, k=6, threshold=0.6)
+Shield(Protection.ADAPTIVE, sources=DOCS, escalate_at=0.5)
+Shield(Protection.MAXIMUM)         # без sources: перевіряється контекст, який повертає ваш власний RAG-вузол
 ```
 
-Other layers (`ClaimCheck`, `CalcCheck`, `PremiseCheck`, `CoVe`, `Critic`, `RAGGrounding`, `SelfConsistency`,
-`Abstain`), retrievers (`HybridRetriever`, `LangChainRetriever`) and the `Shield` wrapper for nodes that follow
-the halshield contract are exported from the top-level package.
+| Параметр | Типово | Значення |
+|---|---|---|
+| `sources` | – | документи для пошуку: `{id: текст}` або список текстів |
+| `retriever` | – | замість `sources`: `Retriever` halshield або будь-який ретривер / векторне сховище LangChain |
+| `k` | 4 | скільки фрагментів діставати |
+| `llm` | `get_llm()` | клієнт, який використовують усі шари |
+| `threshold` | 0.7 | `MAXIMUM`, `ADAPTIVE`: поріг `Abstain`. Нижчий – більше відповідей, але й більше галюцинацій (при 0.5 на бенчмарку приблизно вдвічі) |
+| `escalate_at` | 1.0 | лише `ADAPTIVE`: з якого ризику відповідь іде на перевірки |
 
-## Results
+Змінити рівень – узяти його шари списком і відредагувати: `layers = Protection.MEDIUM.layers(docs)`,
+`Shield([*layers, Abstain(threshold=0.6)])`.
 
-On a 92-question benchmark of a fictional company with a three-agent LangGraph app (gpt-4o-mini agents),
-the share of answers with hallucinations fell from 54.3 % to 37.0 %, and the share of first-agent errors that
-reached the client from 64.6 % to 13.8 %, at about $1.25 per 1000 questions and 3.5 s per answer.
-The code, the benchmark and the experiment protocol are in the project repository.
+**Виміри** (28 складних питань × 3 прогони, письменник `gpt-4o-mini`, суддя `gpt-4o`, розкид ±3–4,5 п. п.):
 
-## Development
+| | без захисту | `MINIMAL` | `MEDIUM` | `MAXIMUM` |
+|---|---|---|---|---|
+| правильні й чисті відповіді | 48 % | 57 % | 60 % | 60 % |
+| відповіді з галюцинацією | 32 % | 26 % | 23 % | 8 % |
+| відмови відповідати | 21 % | 17 % | 11 % | 27 % |
+| секунд на питання | 1,4 | 1,6 | 4,8 | 9,8 |
+| токенів на питання | 325 | 735 | 2 604 | 3 816 |
 
-```bash
-pip install -e .
+#### Захист готового вузла без змін: `guard()` і режими `effort`
+
+Якщо вузол уже написано й чіпати його не хочеться, його обгортають `guard(...)`: співпраця вузла не потрібна. Силу перевірки там задає `effort`.
+
+#### Режими перевірки (`effort`)
+
+Спочатку **код** зіставляє кожне речення з фрагментами документів: чи є в них числа й назви з речення, чи про той
+самий предмет мова (відповідь про «K3 Lite» з даними «K3» – підміна), чи достатньо спільних слів, чи значення
+обчислене самим агентом. Речення, що пройшли перевірку, не змінюються. Режим визначає, що далі відбувається з рештою:
+
+| | `"cheap"` | `"balanced"` (типовий) | `"thorough"` |
+|---|---|---|---|
+| Хто вирішує | лише код | код знаходить підозрілі речення, модель їх оцінює | модель оцінює кожне речення з фактом |
+| Виклики моделі для перевірки | немає | зазвичай 0 або 1 короткий на текст агента – лише якщо код знайшов підозрілі речення | по одному на пачку всіх речень з фактами |
+| Непідтверджене речення | видаляється, якщо воно про схожий предмет або називає те, чого немає в документах | видаляється за вердиктом моделі | видаляється за вердиктом моделі |
+| Хибне число чи назва | лише записується в `flags`, текст не змінюється | виправляється, якщо правильне значення є в документах | виправляється, якщо правильне значення є в документах |
+| Що ловить | очевидні помилки: чужий предмет, вигадані назви | те саме + хибні числа й твердження, які код зміг запідозрити | те саме + тонкі помилки, невидимі коду (хибний зв'язок, дата, твердження без чисел) |
+| Вартість і час | найменші, без додаткових токенів | невеликі: більшість речень до моделі не потрапляє | найбільші: до моделі йде кожне речення з фактом |
+
+Модель нічого не переписує: вона лише виносить вердикт для кожного речення, а код видаляє речення або підставляє
+значення з документів. Решта тексту лишається без змін у всіх трьох режимах. Рекомендація: починати з `"balanced"`,
+`"cheap"` брати для агентів з великим потоком запитів, `"thorough"` – для агента, що формує фінальну відповідь.
+Пресети `Guardian` відповідають цим режимам: `fast` = `cheap`, `balanced` = `balanced`, `thorough` = `thorough` плюс
+перерахунок арифметики на кожному агенті й Chain-of-Verification на останньому.
+
+---
+
+## 🔌 API приклади
+
+Сервер `test_workflow/server.py` (FastAPI) віддає лише API; інтерфейс на :5173 перенаправляє запити `/api` на :8000. Інтерактивна документація – `http://localhost:8000/api/docs`.
+
+### ⚙️ Налаштування інтерфейсу
+
+**GET /api/meta** – режими (`saved`, `demo`, `live`), варіанти захисту, наявність результатів.
+
+**GET /api/questions** – питання бенчмарку Kestrel з категоріями й еталонними відповідями.
+
+### ❓ Поставити питання
+
+**POST /api/ask** (`mode`: `demo` – імітована модель, `live` – OpenAI API)
+
+```json
+{
+  "question": "On a full battery, how long does a production K3 stay in the air?",
+  "case_id": "c01",
+  "mode": "live",
+  "protection": "opt+guardian"
+}
 ```
 
-The test suite (475 offline tests, no API key) and the experiment code live in the project repository,
-next to this package.
+**Response** – потік NDJSON, по рядку на подію: крок кожного агента без захисту (`plain`) і з halshield
+(`guarded`), правки перевірок, оцінка відповіді:
+
+```json
+{"type": "start", "mode": "live", "protection": "opt+guardian"}
+{"type": "step", "side": "guarded", "agent": "researcher", "checks": [{"before": "...", "after": "...", "changed": true}], "text": "..."}
+{"type": "result", "side": "guarded", "result": {"answer": "...", "hallucinated": false, "correct": true}}
+```
+
+### 💾 Збережені відповіді і результати
+
+**GET /api/saved?case_id=c01&protection=opt+guardian** – збережена відповідь з експерименту C1 (без ключа).
+
+**GET /api/saved_index?protection=opt+guardian** – список збережених питань з оцінками обох версій.
+
+**GET /api/results** – підсумки C1–C3: частки з довірчими інтервалами, парні тести, поширення помилок, приклади.
+
+---
+
+## 🖱️ Інструкція для користувача
+
+1. **Вкладка «Асистент»**:
+   - вибрати режим угорі: `Збережені` (відповіді з експерименту, безкоштовно), `Демо` (імітація моделі) або
+     `Живий` (OpenAI API, потрібен ключ)
+   - вибрати варіант захисту (`Оптимізатор + Guardian`, `Guardian + критик` тощо)
+   - вибрати питання зі списку або ввести своє і надіслати
+   - дві колонки покажуть відповідь **без захисту** і **з halshield**; кроки агентів розгортаються, правки
+     перевірок підсвічено як різницю тексту
+   - кнопка збережених відповідей збоку відкриває список усіх питань з оцінками обох версій
+2. **Вкладка «Як це працює»** – анімація: одна й та сама помилка проходить через агентів без захисту і з ним.
+3. **Вкладка «Результати»** – підсумки експериментів C1–C3: частка галюцинацій, поширення помилок, вартість і час.
+
+---
+
+## 📷 Приклади / скриншоти
+
+- `screenshots/assistant.png` – вкладка «Асистент»: відповіді без захисту і з halshield
+- `screenshots/how_it_works.png` – вкладка «Як це працює»
+- `screenshots/results.png` – вкладка «Результати»
+
+![Асистент](screenshots/assistant.png)
+![Як це працює](screenshots/how_it_works.png)
+![Результати](screenshots/results.png)
+
+---
+
+## 🧪 Проблеми і рішення
+
+| Проблема | Рішення |
+|---|---|
+| Режим «Живий» недоступний (відповіді імітовані) | Вказати `OPENAI_API_KEY` у `.env` у корені проєкту і перезапустити сервер |
+| Вкладка «Результати» порожня | Перевірити, що в корені проєкту є `results/thesis/*.jsonl`, або задати теку змінною `HALSHIELD_RESULTS_DIR` |
+| Інтерфейс на :5173 відкривається, але не завантажує дані | Запустити сервер API: `python test_workflow/server.py` (порт 8000) |
+| `vite: command not found` | Встановити залежності інтерфейсу: `cd test_workflow/web && npm ci` |
+| `ModuleNotFoundError: langgraph` / `fastapi` | Встановити додатки: `pip install -r requirements.txt` |
+| Один тест пропущено (`test_ui.py`) | Потрібен Streamlit: `pip install streamlit` (стара версія інтерфейсу) |
+| Запуск експерименту зупинився через бюджет | Збільшити ліміт `--total` / `--budget` або взяти менше питань `--limit`; оцінки судді кешуються, повторний запуск їх не оплачує |
+| Помилка `RateLimitError` від OpenAI | Зменшити паралельність: `--parallel 1` або `--workers 2` |
+
+---
+
+## 🧾 Використані джерела / література
+
+- LangGraph – документація: https://langchain-ai.github.io/langgraph/
+- OpenAI API – документація: https://platform.openai.com/docs
+- FastAPI – документація: https://fastapi.tiangolo.com/
+- React, Vite – документація: https://react.dev/, https://vite.dev/
+- Dhuliawala S. et al. Chain-of-Verification Reduces Hallucination in Large Language Models (2024)
+- Tang L. et al. MiniCheck: Efficient Fact-Checking of LLMs on Grounding Documents (EMNLP 2024)
+- Yang Z. et al. HotpotQA: A Dataset for Diverse, Explainable Multi-hop Question Answering (EMNLP 2018)
+- Zheng L. et al. Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena (NeurIPS 2023)
+- Повний список джерел – у тексті кваліфікаційної роботи

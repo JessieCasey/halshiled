@@ -1,34 +1,40 @@
-[build-system]
-requires = ["hatchling>=1.24"]
-build-backend = "hatchling.build"
+# Налаштування тестів і лінтера для всього проєкту; сама бібліотека - halshield/pyproject.toml.
 
-[project]
-name = "halshield"
-version = "0.3.0"
-description = "Composable hallucination-prevention layers for LangGraph nodes"
-readme = "README.md"
-requires-python = ">=3.10"
-authors = [{ name = "Artem Komarov" }]
-dependencies = [
-    "numpy>=1.26",
-    "openai>=1.40",
-    "python-dotenv>=1.0",
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["halshield/src", "test_workflow", "tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes
+    "I",        # isort
+    "N",        # pep8-naming
+    "UP",       # pyupgrade
+    "B",        # bugbear
+    "SIM",      # simplify
+    "C4",       # comprehensions
+    "RUF",      # ruff-specific
+    "ANN",      # type annotations
+    "D",        # docstrings
+    "PTH",      # pathlib
 ]
-keywords = ["llm", "hallucination", "langgraph", "rag", "chain-of-verification"]
-classifiers = [
-    "Programming Language :: Python :: 3",
-    "Typing :: Typed",
+ignore = [
+    "D105", "D107",            # magic methods / __init__ are documented on the class
+    "D203", "D213",            # pick one docstring style (D211, D212)
+    "ANN401",                  # Any is intentional for LangGraph state objects and SDK clients
 ]
 
-[project.urls]
-Source = "https://github.com/JessieCasey/halshiled"
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D", "ANN"]
+"test_workflow/*" = ["D100"]
+"test_workflow/build_bench_large.py" = ["E501", "RUF001"]  # one case per block, regexes kept verbatim
+"test_workflow/ui.py" = ["E402", "E501", "RUF001"]  # Ukrainian UI text; sys.path set before imports
 
-[project.optional-dependencies]
-langchain = ["langchain-core>=0.3"]
-local = ["transformers>=4.40", "torch>=2.2"]  # HHEM checker; MiniCheck: pip install "minicheck @ git+https://github.com/Liyan06/MiniCheck.git@main"
-
-[tool.hatch.build.targets.wheel]
-packages = ["src/halshield"]
-
-[tool.hatch.build.targets.sdist]
-include = ["src/halshield", "README.md"]
+[tool.ruff.lint.isort]
+known-first-party = ["halshield"]
+known-local-folder = ["analyze", "build_bench_large", "demo", "evaluation", "external", "fakes", "multiagent", "paths", "pipeline", "run_eval", "ui", "workflow"]

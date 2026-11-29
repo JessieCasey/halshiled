@@ -1,0 +1,34 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "halshield"
+version = "0.3.0"
+description = "Composable hallucination-prevention layers for LangGraph nodes"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Artem Komarov" }]
+dependencies = [
+    "numpy>=1.26",
+    "openai>=1.40",
+    "python-dotenv>=1.0",
+]
+keywords = ["llm", "hallucination", "langgraph", "rag", "chain-of-verification"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Source = "https://github.com/JessieCasey/halshiled"
+
+[project.optional-dependencies]
+langchain = ["langchain-core>=0.3"]
+local = ["transformers>=4.40", "torch>=2.2"]  # HHEM checker; MiniCheck: pip install "minicheck @ git+https://github.com/Liyan06/MiniCheck.git@main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/halshield"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/halshield", "README.md"]

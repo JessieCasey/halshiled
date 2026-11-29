@@ -1,0 +1,5 @@
+metric,config,Δ (pp),95% CI lo,95% CI hi,cases +/-,p (perm),p (Holm),p (McNemar),significant
+c&c,team+opt+guardian/fault_researcher,26.08695652173913,16.304347826086957,36.95652173913043,27/3,0.0,0.0,8.430331945419312e-06,yes
+c&c,team+opt+guardian+critic/fault_researcher,25.0,14.130434782608695,34.78260869565217,26/3,0.0,0.0,1.5236437320709229e-05,yes
+halluc,team+opt+guardian/fault_researcher,-33.69565217391305,-45.65217391304348,-21.73913043478261,7/38,0.0,0.0,3.1213096463034162e-06,yes
+halluc,team+opt+guardian+critic/fault_researcher,-35.869565217391305,-47.82608695652174,-22.82608695652174,6/39,0.0,0.0,5.417768988991156e-07,yes
