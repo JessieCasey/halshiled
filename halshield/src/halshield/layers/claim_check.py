@@ -26,6 +26,7 @@ from __future__ import annotations
 import contextvars
 import difflib
 import re
+from enum import Enum
 from collections.abc import Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
@@ -42,7 +43,31 @@ from ..prompts import CLAIM_VERIFY
 from ..retrieval.hybrid_retriever import HybridRetriever
 from ..utils import as_number, is_missing_info, look_alike_names, model_names
 
-Effort = Literal["cheap", "balanced", "thorough"]
+
+
+class Effort(str, Enum):
+    """How much of the checking is done by the model; the strength of `guard()` and `ClaimCheck`.
+
+    Code always examines every sentence first (numbers, names, look-alike subjects, overlap with its passage).
+    The level decides what happens to the sentences code finds suspicious and how many the model sees.
+
+    - CHEAP: no model calls for checking. Code removes sentences about a look-alike subject and sentences that
+      name things the documents never mention; wrong numbers are only reported in `flags`.
+    - BALANCED (default): one short model call (usually) for the suspicious sentences only; the model gives
+      verdicts, code removes unsupported sentences and applies corrections found in the documents.
+    - THOROUGH: the model gives a verdict on every sentence that states a fact, suspicious or not.
+
+    Plain strings work everywhere an Effort is accepted: `effort="cheap"` equals `effort=Effort.CHEAP`.
+    """
+
+    CHEAP = "cheap"
+    BALANCED = "balanced"
+    THOROUGH = "thorough"
+
+    def __str__(self) -> str:
+        return self.value
+
+
 Mode = Literal["fix", "flag"]
 
 _SENTENCE_END = re.compile(r"(?<=[.!?])(?:\s*\[[^\]]+\])*(?=\s+|$)|\n+")
@@ -284,7 +309,7 @@ class ClaimCheck(Layer):
         self,
         sources: Mapping[str, str] | Sequence[str] | None = None,
         retriever: Retriever | None = None,
-        effort: Effort = "balanced",
+        effort: Effort | str = Effort.BALANCED,
         mode: Mode = "fix",
         k: int = 3,
         min_overlap: float = 0.6,
@@ -298,8 +323,10 @@ class ClaimCheck(Layer):
     ) -> None:
         if (sources is None) == (retriever is None):
             raise ValueError("pass exactly one of `sources` or `retriever`")
-        if effort not in ("cheap", "balanced", "thorough"):
-            raise ValueError(f"effort must be cheap, balanced or thorough, got {effort!r}")
+        try:
+            effort = Effort(effort)
+        except ValueError:
+            raise ValueError(f"effort must be cheap, balanced or thorough, got {effort!r}") from None
         if mode not in ("fix", "flag"):
             raise ValueError(f"mode must be fix or flag, got {mode!r}")
         if not 0.0 <= min_overlap <= 1.0:

@@ -23,7 +23,7 @@ from typing import Any, Literal
 from .contract import ABSTAIN_MSG, Node, State
 from .interfaces.layer import Layer
 from .interfaces.llm_client import LLMClient
-from .layers.claim_check import ClaimCheck
+from .layers.claim_check import ClaimCheck, Effort
 from .layers.premise_check import PremiseCheck
 from .llm.default import get_llm
 from .shield import _as_state_dict
@@ -55,7 +55,7 @@ def guard(
     flags: str | None = None,
     llm: LLMClient | None = None,
     k: int = 3,
-    effort: Literal["cheap", "balanced", "thorough"] = "balanced",
+    effort: Effort | str = Effort.BALANCED,
     mode: Literal["fix", "flag"] = "fix",
     on_error: Literal["pass", "raise"] = "pass",
     checker: Any = None,
@@ -66,8 +66,9 @@ def guard(
     """Return `node` with its output under `answer` checked before it reaches the rest of the graph.
 
     - `sources` / `retriever`: the primary documents to check against (for the default ClaimCheck).
-    - `effort`: "cheap" (no LLM calls: code checks only), "balanced" (default: the model checks only the
-      sentences code finds suspicious), "thorough" (the model checks every factual sentence).
+    - `effort`: an `Effort` level (or its name as a string). CHEAP: no LLM calls, code checks only. BALANCED
+      (default): the model checks only the sentences code finds suspicious. THOROUGH: the model checks every
+      factual sentence.
     - `mode`: "fix" (default) edits the text; "flag" leaves it and only reports (needs `flags`).
     - `premise`: also correct answers that go along with a false premise in the question (one LLM call, only
       for questions with a cue such as "why" or "after becoming"); for the agent that writes the final answer.

@@ -302,3 +302,14 @@ def test_premise_detection_runs_with_the_node_and_only_a_false_premise_costs_a_s
     assert output == {"answer": "Because."} and calls == ["detect"]
     layer.run({"question": "How long does the K2 fly?"}, lambda state: {"answer": "38 minutes."})
     assert calls == ["detect"]  # no presupposition cue: no call at all
+
+
+def test_effort_is_an_enum_and_accepts_its_name(docs):
+    from fakes import FakeLLM
+    from halshield import ClaimCheck, Effort
+
+    assert [level.value for level in Effort] == ["cheap", "balanced", "thorough"]
+    assert str(Effort.CHEAP) == "cheap"
+    assert ClaimCheck(docs, llm=FakeLLM(), effort="thorough").effort is Effort.THOROUGH
+    assert ClaimCheck(docs, llm=FakeLLM(), effort=Effort.CHEAP).effort is Effort.CHEAP
+    assert ClaimCheck(docs, llm=FakeLLM()).effort is Effort.BALANCED

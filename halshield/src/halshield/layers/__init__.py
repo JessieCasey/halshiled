@@ -2,7 +2,7 @@
 
 from .abstain import Abstain
 from .calc_check import CalcCheck
-from .claim_check import ClaimCheck
+from .claim_check import ClaimCheck, Effort
 from .cove import CoVe
 from .critic import Critic
 from .escalate import Escalate
@@ -16,6 +16,7 @@ __all__ = [
     "CalcCheck",
     "ClaimCheck",
     "CoVe",
+    "Effort",
     "Critic",
     "Escalate",
     "PremiseCheck",
