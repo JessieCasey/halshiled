@@ -1,247 +1,149 @@
 # halshield
 
-Stack anti-hallucination layers around any LangGraph node. Pick a protection level, or list the layers
-yourself; `Shield(...).wrap(node)` returns a node of the same shape (`state -> dict`), so you add it to a graph
-like any other node.
+Hallucination guards for [LangGraph](https://langchain-ai.github.io/langgraph/) multi-agent apps.
+Add one line per agent: `halshield` checks what the agent wrote against your documents, removes claims the
+documents do not support, corrects wrong figures and names, and passes the checked text on.
+Your nodes, prompts and state schema stay as they are.
 
-```python
-shield = Shield(Protection.MEDIUM, sources=docs)
-graph.add_node("writer", shield.wrap(writer))
-```
+- **Code first, model second.** Numbers, names and look-alike entities are checked by code; only suspicious
+  sentences go to the model, in one short call.
+- **The model judges, code edits.** The model returns verdicts, not rewritten text, so everything that is not
+  fixed stays byte for byte.
+- **Never breaks your graph.** If an API call fails or the reply is garbled, the original text passes through
+  (reported in `flags`).
+- Sync and async nodes, three effort levels, an optional local checker (MiniCheck, HHEM), token and cost tracking.
 
 ## Install
 
 ```bash
-pip install -e .                 # core: numpy, openai, python-dotenv
-pip install -e ".[langchain]"    # reuse LangChain retrievers / vector stores
-pip install -e ".[examples]"     # langgraph + pandas, to run examples/
+pip install halshield
 ```
 
-Put `OPENAI_API_KEY` in the environment or in `.env` (see `.env.example`). The default model is `gpt-4o-mini`.
+Python 3.10+. Set `OPENAI_API_KEY` in the environment or in a `.env` file (the default model is `gpt-4o-mini`,
+override with `HALSHIELD_MODEL`; embeddings: `HALSHIELD_EMBED_MODEL`). `halshield` does not depend on LangGraph
+itself: `guard` wraps any callable node. Optional extras: `pip install "halshield[langchain]"` (LangChain
+retrievers), `pip install "halshield[local]"` (local HHEM checker).
 
-## Example
+## Quick start
 
 ```python
 from typing import TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
-from halshield import Protection, Shield, get_llm
+from halshield import guard
 
-docs = {
-    "k2": "The Kestrel K2 flies for up to 38 minutes on a single charge.",
-    "k3": "The Kestrel K3, released in 2021, flies for 52 minutes per charge.",
+DOCS = {
+    "d1": "The K2 drone flies for up to 38 minutes on a single charge.",
+    "d2": "The K3 drone adds a lidar sensor for obstacle avoidance.",
 }
-llm = get_llm()
 
 
-class QAState(TypedDict, total=False):
+class State(TypedDict, total=False):
     question: str
-    context: list[str]
     answer: str
-    sources: list[str]
-    confidence: float
 
 
-def writer(state: dict) -> dict:
-    """Your node: answer from `context`, honour `instructions` and `temperature` set by the layers."""
-    rules = "\n".join(f"- {rule}" for rule in state.get("instructions", []))
-    reply = llm.json(
-        "Context:\n" + "\n".join(state.get("context", [])) + f"\n\nQuestion: {state['question']}\n{rules}\n"
-        'Return JSON {"answer": str, "sources": [ids], "confidence": number 0-1}.',
-        "writer",
-        temperature=state.get("temperature", 0.0),
-    )
-    return {
-        "answer": reply.get("answer", ""),
-        "sources": reply.get("sources", []),
-        "confidence": float(reply.get("confidence") or 0.0),
-    }
+def writer(state: State) -> dict:  # your existing agent (an LLM call in real life)
+    return {"answer": "The K2 flies for up to 52 minutes on a single charge."}
 
 
-shield = Shield(Protection.MEDIUM, sources=docs)
-
-graph = StateGraph(QAState)
-graph.add_node("writer", shield.wrap(writer))
+graph = StateGraph(State)
+graph.add_node("writer", guard(writer, sources=DOCS, on_check=lambda before, after, notes: print(notes)))
 graph.add_edge(START, "writer")
 graph.add_edge("writer", END)
+
 app = graph.compile()
-
-print(app.invoke({"question": "How long does the K3 fly?"})["answer"])  # "The K3 flies for 52 minutes [k3]."
-print(llm.usage.totals())  # tokens and calls, per layer in .tokens / .calls
+print(app.invoke({"question": "How long does the K2 fly?"})["answer"])
 ```
 
-A complete graph (retriever node → shielded writer) is in [examples/demo.py](examples/demo.py).
+`guard` runs `writer` unchanged, then checks `state["answer"]` against `DOCS`. The `52` is not in the documents,
+so the checked answer carries the documented figure instead; `on_check` receives the text before and after and
+the list of changes.
 
-## Protection levels
-
-`Protection` is an enum. Give a level to `Shield` and it builds and connects that level's layers for you:
+Several agents that share the same documents:
 
 ```python
-from halshield import Protection, Shield
-
-Shield(Protection.MINIMAL, sources=docs)  # cheapest
-Shield(Protection.MEDIUM, sources=docs)  # best accuracy for the cost
-Shield(Protection.MAXIMUM, sources=docs)  # fewest hallucinations
-Shield("medium", sources=docs)  # the level's name works too
-Shield(Protection.MAXIMUM)  # no sources: checks your node's own RAG
+graph.add_node("researcher", guard(researcher, sources=DOCS, answer="notes"))   # checks state["notes"]
+graph.add_node("analyst", guard(analyst, sources=DOCS, answer="analysis"))
+graph.add_node("writer", guard(writer, sources=DOCS, effort="thorough"))        # checks state["answer"]
 ```
 
-| level | layers (closest to the node first) | LLM calls per question |
-|---|---|---|
-| `MINIMAL` | `RAGGrounding(k=4)` | 1 |
-| `MEDIUM` | `SelfConsistency`, `RAGGrounding(k=4, rewrite_queries=3)` | 3 when the first two samples agree, else 5 |
-| `MAXIMUM` | `MEDIUM` + `CoVe`, `Critic`, `Abstain(0.7)` | about 7 to 9 |
+## Options
 
-Options, passed after the level:
+| argument | meaning |
+|---|---|
+| `sources` / `retriever` | the documents to check against: a `{id: text}` dict, a list of strings, or a retriever |
+| `answer`, `question`, `context` | state keys: the text to check (default `"answer"`), the task (default `"question"`), optional input documents |
+| `effort` | how much of the checking is done by the model: `"cheap"`, `"balanced"` (default) or `"thorough"` (see [Effort levels](#effort-levels)) |
+| `mode` | `"fix"` (default) edits the text; `"flag"` leaves it and only reports into the state key given as `flags` |
+| `premise` | `True` also corrects answers that accept a false premise in the question (final agent) |
+| `checker` | local support model (`"minicheck"`, `"hhem"`, `"auto"`) that clears sentences for free before any LLM call |
+| `model` | a different, cheaper model for the checks, e.g. `"gpt-4.1-nano"` |
+| `on_error` | `"pass"` (default) keeps the text if a check fails; `"raise"` re-raises |
 
-| option | default | meaning |
-|---|---|---|
-| `sources` | none | documents to search: `{id: text}` or a list of texts |
-| `retriever` | none | instead of `sources`: a halshield `Retriever` or any LangChain retriever / vector store |
-| `k` | 4 | chunks to retrieve |
-| `llm` | `get_llm()` | the client every layer uses |
-| `threshold` | 0.7 | `MAXIMUM` only: the Abstain threshold. Lower answers more questions but lets more hallucinations through: at 0.5 the bench had about twice as many |
+## Effort levels
 
-With neither `sources` nor `retriever`, nothing is retrieved: the level checks the context your node reports
-(see [Wrap a node that already does RAG](#wrap-a-node-that-already-does-rag)).
+Every sentence of the checked text is first matched to its passages in your documents and examined **by code**:
+are its numbers and names in the passages, does it talk about the same subject (a "K3 Lite" given the "K3"'s
+figure is a look-alike), does it share enough words with its passage, is it a computed value. Sentences that pass
+are left alone. `effort` decides what happens to the rest and how many sentences the model sees.
 
-To change a level, take its layers as a list and edit it:
+| | `"cheap"` | `"balanced"` (default) | `"thorough"` |
+|---|---|---|---|
+| Who decides | code only | code finds suspects, the model judges them | the model judges every factual sentence |
+| Model calls for checking | none | usually 0 or 1 short call per agent text, only if code found suspects | one call per batch of all factual sentences |
+| Unsupported sentence | removed if it is about a look-alike subject or names things the documents never mention | removed on the model's verdict | removed on the model's verdict |
+| Wrong number or name | only reported in `flags`, text unchanged | corrected, if the right value is in the documents | corrected, if the right value is in the documents |
+| Catches | obvious errors: wrong subject, invented names | the above plus wrong figures and unsupported claims that code could spot | the above plus subtle errors code cannot see (wrong relation, wrong date, claims without numbers) |
+| Cost and latency | lowest, no extra tokens | low: most sentences never reach the model | highest: every factual sentence is sent to the model |
+
+Notes:
+
+- The model never rewrites the text. It returns a verdict per sentence; code removes the sentence or substitutes
+  a value taken from your documents. Everything else stays byte for byte, in all three levels.
+- "Suspicious" means that code found a reason to doubt a sentence: a number or name missing from its passages, a
+  look-alike subject, little overlap with its passage, or a value the agent computed itself.
+- `"cheap"` makes no checking calls, but your documents are still embedded once to find the passages, unless you
+  pass your own `retriever`. Add `checker="minicheck"` or `"hhem"` to let a local model also remove sentences it
+  scores as unsupported.
+- With a local `checker`, `"balanced"` sends to the model only the suspects the local model could not clear.
+  `"thorough"` skips the local model and asks the LLM about everything.
+- Start with `"balanced"`. Use `"cheap"` for high-volume or latency-critical agents, and `"thorough"` for the
+  agent that writes the final answer to the user. `mode="flag"` works at every level when you want to measure
+  before you let the library edit anything.
+- `Guardian` presets map to the same levels: `"fast"` = `cheap`, `"balanced"` = `balanced`, `"thorough"` =
+  `thorough` plus arithmetic recomputation on every agent and Chain-of-Verification on the final one.
+
+## More building blocks
 
 ```python
-from halshield import Abstain
+from halshield import Guardian, PromptOptimizer
 
-layers = Protection.MEDIUM.layers(docs)  # [SelfConsistency, RAGGrounding]
-shield = Shield([*layers, Abstain(threshold=0.6)])
+guardian = Guardian(DOCS, preset="balanced")               # shared index and checks for every agent
+graph.add_node("researcher", guardian.wrap(researcher, answer="notes"))
+graph.add_node("writer", guardian.wrap(writer, final=True))  # the final agent also gets the premise check
+
+optimizer = PromptOptimizer()                               # shortens prompts, keeps every number, name, negation
+short = optimizer.optimize(long_prompt).text
 ```
 
-Measured on the bench (28 hard questions × 3 runs, `gpt-4o-mini` writer, `gpt-4o` judge):
+Other layers (`ClaimCheck`, `CalcCheck`, `PremiseCheck`, `CoVe`, `Critic`, `RAGGrounding`, `SelfConsistency`,
+`Abstain`), retrievers (`HybridRetriever`, `LangChainRetriever`) and the `Shield` wrapper for nodes that follow
+the halshield contract are exported from the top-level package.
 
-| | no protection | `MINIMAL` | `MEDIUM` | `MAXIMUM` |
-|---|---|---|---|---|
-| correct and clean answers | 48% | 57% (+10) | 60% (+12) | 60% (+12) |
-| answers with a hallucination | 32% | 26% (−6) | 23% (−10) | 8% (−24) |
-| declined to answer | 21% | 17% | 11% | 27% |
-| seconds per question | 1.4 | 1.6 (×1.1) | 4.8 (×3.5) | 9.8 (×7.1) |
-| tokens per question | 325 | 735 (×2.3) | 2,604 (×8.0) | 3,816 (×11.7) |
+## Results
 
-Tokens per question by layer:
+On a 92-question benchmark of a fictional company with a three-agent LangGraph app (gpt-4o-mini agents),
+the share of answers with hallucinations fell from 54.3 % to 37.0 %, and the share of first-agent errors that
+reached the client from 64.6 % to 13.8 %, at about $1.25 per 1000 questions and 3.5 s per answer.
+The code, the benchmark and the experiment protocol are in the project repository.
 
-| | writer | retrieval | query rewriting | sample pick | CoVe | critic |
-|---|---|---|---|---|---|---|
-| `MINIMAL` | 718 | 17 | | | | |
-| `MEDIUM` | 2,052 | 65 | 340 | 148 | | |
-| `MAXIMUM` | 1,997 | 66 | 341 | 132 | 911 | 371 |
-
-The run-to-run spread is about ±3 to 4.5 points. `MAXIMUM` is the level to pick when a wrong answer costs more
-than no answer: it hallucinates a quarter as often as no protection but declines more questions. Re-measure
-with `examples/run_eval.py --levels` after you change a layer (see [Evaluate](#evaluate)).
-
-## Your own layers
-
-Pass a list instead of a level. Layers run in list order: `layers[0]` is closest to your node, the last layer
-has the final say. Any subset works.
-
-```python
-from halshield import Abstain, CoVe, Critic, RAGGrounding, SelfConsistency, Shield
-
-shield = Shield(
-    [
-        SelfConsistency(n=3),  # inside RAGGrounding: retrieval runs once, every sample sees the same context
-        RAGGrounding(sources=docs, require_citations=True),
-        CoVe(),
-        Critic(model="gpt-4o-mini"),
-        Abstain(threshold=0.7),
-    ]
-)
-```
-
-## Supported methods
-
-| layer | method | extra LLM calls |
-|---|---|---|
-| `RAGGrounding(sources=None, retriever=None, require_citations=True, k=3, rewrite_queries=0, check_subjects=True)` | Retrieval-augmented grounding: finds the top-k chunks (embeddings + keyword overlap), injects them as `[id] text`, requires inline citations and drops uncited claims. With `check_subjects` it also drops claims about a model variant ("K3 Lite") whose cited chunks only describe the base model ("K3"). With `rewrite_queries=n` it also searches for n LLM-rewritten queries phrased like the documents ("CTO" for "head of technology", one query per step of a multi-part question) plus one hypothetical document-style answer sentence (HyDE), and merges the results with reciprocal rank fusion | 0, or 1 with rewriting (+ embeddings) |
-| `SelfConsistency(n=3, temperature=0.8, early_stop=True)` | Self-consistency: samples n answers in parallel and keeps the one most consistent with the others; confidence is capped by agreement. With `early_stop`, if the first two samples state the same numbers from the same chunks, the rest is skipped | 1 run, or n − 1 runs + 1 |
-| `CoVe(max_questions=3)` | Chain-of-Verification: one check question per claim, all answered in one call from the context only (never seeing the draft); refuted claims are removed | 3 |
-| `Critic(model=None)` | LLM critic: a reviewer model (can differ from the writer) removes claims the context does not support | 1 |
-| `Abstain(threshold=0.7)` | Abstention: replaces the answer with `"Not enough information to answer."` when confidence is low or no sourced answer is left | 0 |
-
-CoVe and Critic check the answer only against the chunks it cites (all chunks if it cites none): a claim must
-hold in its own source, and their prompts are several times shorter. Set `cited_context_only = False` on
-the layer to check against the whole context. Citations they drop from sentences they keep word for word
-are put back, and a citation such as `[doc06]` that clearly means the context's `[d06]` is corrected.
-
-### Use your own retriever
-
-Pass any LangChain retriever, vector store or Runnable that returns `Document`s. You don't need to maintain a
-vector DB:
-
-```python
-RAGGrounding(retriever=chroma_store.as_retriever(search_kwargs={"k": 4}))
-```
-
-### Wrap a node that already does RAG
-
-Your RAG node can still hallucinate. Wrap it as it is: `RAGGrounding()` with no `sources` or `retriever`
-retrieves nothing and only enforces citations against the chunks your node used.
-
-```python
-def my_rag_node(state: dict) -> dict:
-    documents = retriever.invoke(state["question"])  # your existing retrieval
-    reply = my_chain.invoke(
-        {"question": state["question"], "documents": documents, "rules": state.get("instructions", [])}
-    )  # show the layers' rules to the model
-    return {
-        "answer": reply.answer,
-        "sources": reply.sources,
-        "confidence": reply.confidence,
-        "context": documents,
-    }  # what the answer was written from: "[id] text" strings or Documents
-
-
-shield = Shield(Protection.MAXIMUM)  # or Shield([RAGGrounding(), CoVe(), Critic(), Abstain(threshold=0.7)])
-graph.add_node("rag", shield.wrap(my_rag_node))
-```
-
-- **`context`:** return the chunks the answer was written from. CoVe and Critic check claims against them too.
-- **Documents:** they get ids from `metadata["id"]`, else `"<file name>#p<page>"`.
-- **Citations:** your prompt should show the chunks with those ids and include `state["instructions"]`, which
-  holds the rule to cite them inline. Sentences that cite none of the chunks are dropped.
-- **No `context` returned:** the answer is not filtered, and a flag says so.
-
-### Node contract
-
-- **in:** `question`, `context` (`"[id] text"` entries), plus `instructions` and `temperature` set by the layers
-- **out:** `answer`, `sources`, `confidence`, optional `flags` (what each layer changed; declare it in
-  your state schema to keep it)
-
-### Errors
-
-Errors raised at run time derive from `HalshieldError`: `InvalidStateError` (no question) and `LLMRequestError`
-(the API failed). Bad constructor arguments raise `ValueError` / `TypeError`.
-
-### Extending
-
-Subclass an interface from `halshield.interfaces`:
-
-| interface | implement | for |
-|---|---|---|
-| `Layer` | `run(state, node)` | a new layer |
-| `RevisionLayer` | `revise(question, answer, context)` | a layer that rewrites the answer |
-| `Retriever` | `retrieve(question)` | another search backend |
-| `LLMClient` | `chat`, `embed`, `with_model` | another model provider (`set_llm(...)`) |
-
-## Evaluate
+## Development
 
 ```bash
-pytest                                                        # offline, no API key
-HALSHIELD_JUDGE_MODEL=gpt-4o python examples/run_eval.py      # 28 hard cases x 10 configs
-HALSHIELD_JUDGE_MODEL=gpt-4o python examples/run_eval.py --levels --repeats 3  # no protection vs the 3 levels
-python examples/run_eval.py --configs baseline,maximum --repeats 3 --limit 5
-python examples/run_eval.py --out results/after.jsonl --compare results/before.jsonl  # what a fix changed
-python examples/show_results.py results/levels.jsonl          # print a saved run again, tokens by layer
+pip install -e .
 ```
 
-28 hard cases about a fictional company. Each answer is graded by an LLM judge, a fact rubric and regex
-checks for known traps. See [docs/evaluation.md](docs/evaluation.md) for the bench, the scoring, how to
-read the report and how to add cases.
+The test suite (475 offline tests, no API key) and the experiment code live in the project repository,
+next to this package.
