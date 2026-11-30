@@ -33,8 +33,7 @@ ignore = [
 "tests/*" = ["D", "ANN"]
 "test_workflow/*" = ["D100"]
 "test_workflow/build_bench_large.py" = ["E501", "RUF001"]  # one case per block, regexes kept verbatim
-"test_workflow/ui.py" = ["E402", "E501", "RUF001"]  # Ukrainian UI text; sys.path set before imports
 
 [tool.ruff.lint.isort]
 known-first-party = ["halshield"]
-known-local-folder = ["analyze", "build_bench_large", "demo", "evaluation", "external", "fakes", "multiagent", "paths", "pipeline", "run_eval", "ui", "workflow"]
+known-local-folder = ["analyze", "build_bench_large", "demo", "evaluation", "external", "fakes", "multiagent", "paths", "pipeline", "run_eval", "workflow"]

@@ -43,7 +43,6 @@ pip install "minicheck @ git+https://github.com/Liyan06/MiniCheck.git@main"   # 
 | `src/halshield/` | the library |
 | `test_workflow/workflow.py` | a multi-agent RAG app on LangGraph (retrieve → researcher → analyst → writer), runnable without and with the library: the only difference is the `guard(...)` lines |
 | `test_workflow/server.py` + `test_workflow/web/` | the web UI (React) and its API server: the app without and with halshield side by side, animated diagrams of how it works, and the experiment results (see [Web UI](#web-ui)) |
-| `test_workflow/ui.py` | the earlier Streamlit version of the side-by-side demo: the workflow without the library in the left column, with it in the right, every agent's output, what the library changed, and the quality of both answers |
 | `test_workflow/` (rest) | benches, evaluation, experiments and analysis (see [docs/experiments.md](experiments.md)) |
 | `tests/` | offline tests (no API key) |
 
@@ -63,8 +62,6 @@ ClaimCheck funnel and PremiseCheck as animated diagrams; **Результати*
 API, only when `OPENAI_API_KEY` is set). Results are read from `$HALSHIELD_RESULTS_DIR`, else
 `<repo>/results/thesis` (outside the library folder; `$HALSHIELD_RESULTS` moves the whole results root). The UI is a separate Vite app (Node 18+),
 run next to the API server (see [test_workflow/web/README.md](../test_workflow/web/README.md)).
-
-The earlier Streamlit demo still works: `pip install streamlit`, then `streamlit run test_workflow/ui.py`.
 
 For nodes you write for halshield (they read `instructions` and return citations and a confidence), `Shield`
 gives deeper protection: retrieval with enforced citations, self-consistency, Chain-of-Verification, a critic
