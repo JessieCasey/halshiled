@@ -66,6 +66,10 @@ def guard(
     """Return `node` with its output under `answer` checked before it reaches the rest of the graph.
 
     - `sources` / `retriever`: the primary documents to check against (for the default ClaimCheck).
+      `sources` is a `{id: text}` dict, a list of strings or a list of LangChain `Document`s. `retriever` is a
+      halshield Retriever or anything LangChain can search (a retriever, a vector store such as Chroma or FAISS,
+      a Runnable that returns Documents); the text is then checked against the passages it retrieves for each
+      sentence, so what the passages do not show is reported (or sent to the model), not removed outright.
     - `effort`: an `Effort` level (or its name as a string). CHEAP: no LLM calls, code checks only. BALANCED
       (default): the model checks only the sentences code finds suspicious. THOROUGH: the model checks every
       factual sentence.

@@ -48,6 +48,23 @@ def documents_to_chunks(
     return chunks
 
 
+def documents_to_sources(documents: Iterable[Document], chunk_id: Callable[[Document], str | None] = default_chunk_id) -> dict[str, str]:
+    """Turn LangChain Documents into the `{id: text}` dict that `sources=` takes; ids as in `documents_to_chunks`."""
+    chunks = documents_to_chunks(documents, chunk_id)
+    parsed = (re.match(r"^\[([^\]]+)\] ", chunk) for chunk in chunks)
+    return {match.group(1): chunk[match.end() :] for match, chunk in zip(parsed, chunks, strict=True) if match}
+
+
+def is_document(value: Any) -> bool:
+    """Return True for a LangChain Document (or any object with `page_content`), without importing LangChain."""
+    return hasattr(value, "page_content") and not isinstance(value, str)
+
+
+def as_retriever(source: Any, k: int | None = None) -> Retriever:
+    """Return `source` as a halshield Retriever: a halshield Retriever as it is, else wrapped in LangChainRetriever."""
+    return source if isinstance(source, Retriever) else LangChainRetriever(source, k=k)
+
+
 class LangChainRetriever(Retriever):
     """Wrap a LangChain retriever, vector store or document-returning Runnable as a halshield Retriever.
 

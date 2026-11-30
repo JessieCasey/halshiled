@@ -15,6 +15,7 @@ import numpy as np
 from ..interfaces.llm_client import LLMClient
 from ..interfaces.retriever import Retriever
 from ..llm.default import get_llm
+from .langchain_retriever import documents_to_sources, is_document
 
 _STOP_WORDS = frozenset({
     "the", "and", "for", "what", "which", "who", "how", "does", "did", "was", "were", "has", "have",
@@ -65,7 +66,12 @@ class HybridRetriever(Retriever):
             raise ValueError(f"k must be >= 1, got {k}")
         if keyword_weight < 0:
             raise ValueError(f"keyword_weight must be >= 0, got {keyword_weight}")
-        docs = sources if isinstance(sources, Mapping) else {f"doc{i}": text for i, text in enumerate(sources, 1)}
+        if isinstance(sources, Mapping):
+            docs = sources
+        elif sources and all(is_document(item) for item in sources):  # LangChain Documents
+            docs = documents_to_sources(sources)
+        else:
+            docs = {f"doc{i}": text for i, text in enumerate(sources, 1)}
         if empty := [doc_id for doc_id, text in docs.items() if not isinstance(text, str) or not text.strip()]:
             raise ValueError(f"sources must be non-empty strings; empty or invalid: {empty}")
         chunks = _chunk_documents(docs)

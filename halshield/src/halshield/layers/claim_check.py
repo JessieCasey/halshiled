@@ -24,6 +24,7 @@ mode: "fix" (default) edits the text; "flag" only reports what it would change (
 from __future__ import annotations
 
 import contextvars
+import copy
 import difflib
 import re
 from enum import Enum
@@ -41,8 +42,20 @@ from ..interfaces.retriever import Retriever
 from ..llm.default import get_llm
 from ..prompts import CLAIM_VERIFY
 from ..retrieval.hybrid_retriever import HybridRetriever
+from ..retrieval.langchain_retriever import as_retriever, documents_to_sources, is_document
 from ..utils import as_number, is_missing_info, look_alike_names, model_names
 
+
+
+class _Replay(Retriever):
+    """Returns the passages already retrieved for a sentence, so a vector store is asked once per sentence."""
+
+    def __init__(self, found: dict[str, list[str]], base: Retriever) -> None:
+        self.found, self.base = found, base
+
+    def retrieve(self, question: str) -> list[str]:
+        """Return the remembered passages for `question`, or ask the base retriever."""
+        return self.found[question] if question in self.found else self.base.retrieve(question)
 
 
 class Effort(str, Enum):
@@ -308,7 +321,7 @@ class ClaimCheck(Layer):
     def __init__(
         self,
         sources: Mapping[str, str] | Sequence[str] | None = None,
-        retriever: Retriever | None = None,
+        retriever: Retriever | Any | None = None,
         effort: Effort | str = Effort.BALANCED,
         mode: Mode = "fix",
         k: int = 3,
@@ -343,7 +356,13 @@ class ClaimCheck(Layer):
         self.max_docs = max_docs
         base = llm or get_llm()
         self.llm = base.with_model(model) if model else base
-        self.retriever = retriever or HybridRetriever(sources, k=k, llm=base, label=self.name, shared_index=True)
+        if sources is not None and not isinstance(sources, Mapping) and sources and all(is_document(d) for d in sources):
+            sources = documents_to_sources(sources)  # LangChain Documents
+        self.retriever = (
+            as_retriever(retriever, k=k)
+            if retriever is not None
+            else HybridRetriever(sources, k=k, llm=base, label=self.name, shared_index=True)
+        )
         self.effort, self.mode, self.k, self.min_overlap = effort, mode, k, min_overlap
         if isinstance(self.retriever, HybridRetriever):
             chunks = dict(self.retriever.chunks)
@@ -351,6 +370,14 @@ class ClaimCheck(Layer):
             chunks = dict(sources)
         else:
             chunks = {f"doc{i}": text for i, text in enumerate(sources or [], 1)}
+        # With a retriever (a vector store) the whole corpus is unknown: each text is checked against the passages
+        # retrieved for its sentences (see `check`), and what is absent from them is reported, not removed outright.
+        self.open_corpus = retriever is not None
+        self.partial = False
+        self._set_corpus(chunks)
+
+    def _set_corpus(self, chunks: dict[str, str]) -> None:
+        """Index the documents the checks compare sentences with: figures, vocabulary and names they contain."""
         self.chunks = chunks
         self.corpus = "\n".join(chunks.values())
         self.corpus_values = values_in(self.corpus)
@@ -361,6 +388,24 @@ class ClaimCheck(Layer):
         for chunk_id, text in chunks.items():
             for value in values_in(text):
                 self.chunks_by_value.setdefault(value, []).append(chunk_id)
+
+    def _retrieved_view(self, question: str, text: str) -> ClaimCheck:
+        """Return a copy of this check whose corpus is what the retriever finds for the sentences of `text`."""
+        found: dict[str, list[str]] = {}
+        corpus: dict[str, str] = {}
+        for sentence in self._sentences(text, question):
+            if sentence.claim:
+                entries = self.retriever.retrieve(sentence.text)[: self.k]
+                found[sentence.text] = entries
+                for entry in entries:
+                    match = re.match(r"^\[([^\]]+)\]", entry)
+                    chunk_id, body = (match.group(1), entry[match.end() :].strip()) if match else (f"doc{len(corpus) + 1}", entry)
+                    corpus.setdefault(chunk_id, body)
+        view = copy.copy(self)
+        view.retriever = _Replay(found, self.retriever)
+        view.open_corpus, view.partial = False, True
+        view._set_corpus(corpus)
+        return view
 
     # --- analysis (no LLM) -----------------------------------------------------------------------------------
 
@@ -453,7 +498,7 @@ class ClaimCheck(Layer):
                 # Removed without asking only for clear inventions: an unknown model name ("K5") or a
                 # multi-word proper name none of whose words the documents use ("Dr Paul Weber").
                 model_like = bool(re.fullmatch(r"[A-Z]+\d[\w-]*|[A-Z]\d[\w-]*", name))
-                if model_like or (" " in name and len(unknown) == len(name.split())):
+                if not self.partial and (model_like or (" " in name and len(unknown) == len(name.split()))):
                     sentence.hard.append(f"names '{name}', which no document mentions")
         sentence.chunks = list(evidence.items())[:_MAX_EVIDENCE]
         local = "\n".join(evidence.values())
@@ -629,6 +674,14 @@ class ClaimCheck(Layer):
     # --- the check -------------------------------------------------------------------------------------------
 
     def check(self, question: str, text: str) -> CheckResult:
+        """Return `text` checked against the documents (against the retrieved passages when a retriever is used)."""
+        if not text.strip() or text.strip() == ABSTAIN_MSG:
+            return CheckResult(text, [], [])
+        if self.open_corpus:
+            return self._retrieved_view(question, text)._check(question, text)
+        return self._check(question, text)
+
+    def _check(self, question: str, text: str) -> CheckResult:
         """Return the checked text, the changes made (or that would be made, in "flag" mode) and notes."""
         if not text.strip() or text.strip() == ABSTAIN_MSG:
             return CheckResult(text, [], [])

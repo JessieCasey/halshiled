@@ -84,3 +84,50 @@ def test_any_runnable_returning_documents_works():
 def test_rejects_unusable_sources(source, error):
     with pytest.raises(error):
         LangChainRetriever(source).retrieve("q")
+
+
+TEXTS = {
+    "k2": "The K2 drone flies for up to 38 minutes on a single charge.",
+    "k3": "The K3 drone adds a lidar sensor for obstacle avoidance.",
+    "co": "Kestrel Robotics was founded in 2014 in Tallinn.",
+}
+
+
+def _documents() -> list[Document]:
+    return [Document(text, id=doc_id, metadata={"id": doc_id}) for doc_id, text in TEXTS.items()]
+
+
+def _check(answer: str, **source) -> tuple[str, list[str]]:
+    from fakes import FakeLLM
+
+    from halshield import guard
+
+    notes: list[str] = []
+    node = guard(
+        lambda state: {"answer": answer},
+        effort="cheap",
+        llm=FakeLLM(),
+        on_error="raise",
+        on_check=lambda before, after, found: notes.extend(found),
+        **source,
+    )
+    return node({"question": "q"})["answer"], notes
+
+
+def test_guard_takes_langchain_documents_as_sources():
+    answer, _ = _check("The K3 drone adds a lidar sensor for obstacle avoidance.", sources=_documents())
+    assert answer == "The K3 drone adds a lidar sensor for obstacle avoidance."
+    answer, notes = _check("The Falcon X9 drone adds a thermal camera.", sources=_documents())
+    assert answer == "Not enough information to answer." and "X9" in notes[0]
+
+
+@pytest.mark.parametrize("as_store", [False, True], ids=["retriever", "vector-store"])
+def test_guard_takes_a_langchain_retriever_or_vector_store(as_store):
+    store = InMemoryVectorStore.from_documents(_documents(), DeterministicFakeEmbedding(size=32))
+    retriever = store if as_store else store.as_retriever(search_kwargs={"k": 3})
+    for correct in ("The K3 drone adds a lidar sensor for obstacle avoidance.", TEXTS["co"]):
+        assert _check(correct, retriever=retriever) == (correct, [])  # nothing removed or reported
+    answer, notes = _check("The K2 flies for up to 52 minutes on a single charge.", retriever=retriever)
+    assert answer.startswith("The K2 flies") and "52" in notes[0]  # reported, as with sources
+    answer, notes = _check("The Falcon X9 drone adds a thermal camera.", retriever=retriever)
+    assert answer.startswith("The Falcon") and "X9" in notes[0]  # not provable from the passages: reported only

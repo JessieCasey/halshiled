@@ -69,11 +69,41 @@ graph.add_node("analyst", guard(analyst, sources=DOCS, answer="analysis"))      
 graph.add_node("writer", guard(writer, sources=DOCS, effort=Effort.THOROUGH))                      # state["answer"]
 ```
 
+## Your documents
+
+Give `guard` the documents the agents should answer from, in whatever form you already have them:
+
+```python
+from langchain_core.documents import Document
+
+# 1. LangChain Documents (loaders, splitters): the common case
+docs = [Document("The K2 flies for up to 38 minutes.", metadata={"source": "k2.pdf"}), ...]
+guard(writer, sources=docs)
+
+# 2. A LangChain retriever or vector store you already have (Chroma, FAISS, PGVector, Pinecone, BM25, ...)
+guard(writer, retriever=vectorstore.as_retriever(search_kwargs={"k": 4}))
+guard(writer, retriever=vectorstore)                    # a vector store itself works too
+
+# 3. Plain text, no LangChain needed
+guard(writer, sources=["The K2 flies for up to 38 minutes.", ...])
+guard(writer, sources={"k2": "The K2 flies for up to 38 minutes."})
+```
+
+LangChain is optional: `pip install "halshield[langchain]"` only for the retriever forms. Citation ids come from
+`metadata["id"]`, else the file name and page (`k2.pdf#p3`), else the document's own id.
+
+**`sources` or `retriever`?** With `sources` halshield knows all your documents, so it can tell that a name or a figure
+appears *nowhere* in them. With a `retriever` (a vector database) it cannot read the whole database: every sentence of
+the checked text is searched for, and the text is checked against the passages found. What those passages do not show
+is *reported* (`Effort.CHEAP`) or *judged by the model* (`BALANCED`, `THOROUGH`) instead of being removed outright,
+because the passage might simply not have been retrieved. Use `sources` when the documents fit in memory.
+
 ## Options of `guard()`
 
 | argument | meaning |
 |---|---|
-| `sources` / `retriever` | the documents to check against: a `{id: text}` dict, a list of strings, or a retriever |
+| `sources` | the documents to check against, in memory: a list of LangChain `Document`s, a list of strings or a `{id: text}` dict (see [Your documents](#your-documents)) |
+| `retriever` | instead of `sources`: any LangChain retriever or vector store (Chroma, FAISS, PGVector, Pinecone...), or a halshield `Retriever` |
 | `effort` | the strength of the check, an `Effort` member or its name: `Effort.CHEAP`, `Effort.BALANCED` (default), `Effort.THOROUGH` (see [Effort levels](#effort-levels)) |
 | `answer`, `question`, `context` | state keys: the text to check (default `"answer"`), the task (default `"question"`), optional input documents |
 | `mode` | `"fix"` (default) edits the text; `"flag"` leaves it and only reports into the state key given as `flags` |

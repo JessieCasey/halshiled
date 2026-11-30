@@ -104,7 +104,7 @@ cd test_workflow/web && npm ci && npm run dev
 **Тести бібліотеки** (без ключа, до 15 с):
 
 ```bash
-python -m pytest -q        # 475 тестів
+python -m pytest -q        # 478 тестів
 ruff check .               # стиль коду
 ```
 
@@ -145,6 +145,35 @@ print(graph.compile().invoke({"question": "How long does the K2 fly?"})["answer"
 
 `guard` запускає вузол без змін і перевіряє текст у `state["answer"]` за документами `DOCS`. Для кількох агентів:
 `guard(researcher, sources=DOCS, answer="notes")`. Опис бібліотеки для PyPI – `halshield/README.md`, повна документація – `docs/library.md`.
+
+### Документи для перевірки (`sources`, `retriever`)
+
+Документи передають у тому вигляді, в якому вони вже є:
+
+```python
+from langchain_core.documents import Document
+
+# 1. Документи LangChain (завантажувачі, спліттери) – найпоширеніший випадок
+docs = [Document("The K2 flies for up to 38 minutes.", metadata={"source": "k2.pdf"}), ...]
+guard(writer, sources=docs)
+
+# 2. Ретривер або векторне сховище LangChain, яке вже є (Chroma, FAISS, PGVector, Pinecone, BM25, ...)
+guard(writer, retriever=vectorstore.as_retriever(search_kwargs={"k": 4}))
+guard(writer, retriever=vectorstore)                    # саме сховище теж підходить
+
+# 3. Звичайний текст, LangChain не потрібен
+guard(writer, sources=["The K2 flies for up to 38 minutes.", ...])
+guard(writer, sources={"k2": "The K2 flies for up to 38 minutes."})
+```
+
+LangChain потрібен лише для форм із ретривером (`pip install "halshield[langchain]"`). Ідентифікатори цитат беруться з
+`metadata["id"]`, інакше з імені файлу й сторінки (`k2.pdf#p3`), інакше з власного id документа.
+
+**`sources` чи `retriever`?** З `sources` halshield знає всі документи й бачить, що назви чи числа *немає ніде*. З
+`retriever` (векторна база) усю базу прочитати не можна: для кожного речення виконується пошук, і текст звіряється зі
+знайденими фрагментами. Те, чого вони не підтверджують, *позначається* (`Effort.CHEAP`) або *оцінюється моделлю*
+(`BALANCED`, `THOROUGH`), а не видаляється одразу, бо фрагмент міг просто не знайтися. Якщо документи вміщаються в
+пам'ять, краще `sources`.
 
 ### Режими перевірки (`Effort`)
 
