@@ -321,7 +321,6 @@ graph.add_node("writer", guard(writer, sources=DOCS, effort=Effort.THOROUGH))   
 | Інтерфейс на :5173 відкривається, але не завантажує дані | Запустити сервер API: `python test_workflow/server.py` (порт 8000) |
 | `vite: command not found` | Встановити залежності інтерфейсу: `cd test_workflow/web && npm ci` |
 | `ModuleNotFoundError: langgraph` / `fastapi` | Встановити додатки: `pip install -r requirements.txt` |
-| Один тест пропущено (`test_ui.py`) | Потрібен Streamlit: `pip install streamlit` (стара версія інтерфейсу) |
 | Запуск експерименту зупинився через бюджет | Збільшити ліміт `--total` / `--budget` або взяти менше питань `--limit`; оцінки судді кешуються, повторний запуск їх не оплачує |
 | Помилка `RateLimitError` від OpenAI | Зменшити паралельність: `--parallel 1` або `--workers 2` |
 
